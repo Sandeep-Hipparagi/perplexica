@@ -1,0 +1,13 @@
+Perplexica (Vane + Harness2 Unified Monorepo)
+
+This repository integrates components from two upstream open-source projects:
+
+1. Vane (formerly Perplexica)
+   Source: https://github.com/ItzCrazyKns/Vane
+   Copyright (c) 2026 ItzCrazyKns
+   License: MIT License (see apps/vane/LICENSE)
+
+2. Harness2
+   Source: https://github.com/google-research/harness2
+   Copyright 2026 Google LLC
+   License: Apache License, Version 2.0 (see services/harness2/LICENSE)

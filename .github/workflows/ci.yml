@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  python-bridge-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install harness2 & bridge dependencies
+        run: |
+          uv venv --python 3.12 services/harness2/.venv
+          uv pip install --python services/harness2/.venv/bin/python -e services/harness2 fastapi uvicorn pydantic httpx pytest ruff tomli
+      - name: Ruff lint
+        run: |
+          services/harness2/.venv/bin/python -m ruff check services/harness2/harness2/integrations tests/integration
+      - name: Run integration & harness2 unit tests
+        run: |
+          services/harness2/.venv/bin/python -m pytest services/harness2/tests tests/integration -v
+
+  vane-typecheck-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Vane dependencies
+        working-directory: apps/vane
+        run: npm install --legacy-peer-deps
+      - name: TypeScript typecheck
+        working-directory: apps/vane
+        run: npx tsc --noEmit
+      - name: Next.js production build
+        working-directory: apps/vane
+        run: mkdir -p data && npm run build
