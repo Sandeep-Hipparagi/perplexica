@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vane-harness2.local/bridge-contracts/schema.json",
+  "title": "Vane-Harness2 Bridge Contracts",
+  "description": "Canonical schemas shared between apps/vane (Zod/TypeScript) and services/harness2 (Pydantic/Python).",
+  "$defs": {
+    "ModelConfig": {
+      "type": "object",
+      "properties": {
+        "providerType": { "type": "string" },
+        "providerId": { "type": "string" },
+        "modelKey": { "type": "string" },
+        "baseURL": { "type": ["string", "null"] },
+        "apiKey": { "type": ["string", "null"] },
+        "embeddingProviderId": { "type": ["string", "null"] },
+        "embeddingModelKey": { "type": ["string", "null"] }
+      },
+      "required": ["providerType", "providerId", "modelKey"]
+    },
+    "VaneCitation": {
+      "type": "object",
+      "properties": {
+        "index": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "content": { "type": "string" },
+        "score": { "type": ["number", "null"] },
+        "sourceType": {
+          "type": "string",
+          "enum": ["web", "academic", "discussions", "uploads", "scrape"]
+        }
+      },
+      "required": ["index", "title", "url", "content"]
+    },
+    "VaneSearchToolRequest": {
+      "type": "object",
+      "properties": {
+        "queries": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "sources": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["web", "academic", "discussions"] },
+          "default": ["web"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["speed", "balanced", "quality"],
+          "default": "balanced"
+        },
+        "fileIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "urls": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "topK": { "type": "integer", "minimum": 1, "maximum": 20, "default": 8 },
+        "embeddingProviderId": { "type": ["string", "null"] },
+        "embeddingModelKey": { "type": ["string", "null"] }
+      }
+    },
+    "VaneSearchToolResponse": {
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean" },
+        "toolName": { "type": "string" },
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/VaneCitation" }
+        },
+        "latencyMs": { "type": "number" },
+        "error": { "type": ["string", "null"] }
+      },
+      "required": ["ok", "toolName", "results", "latencyMs"]
+    },
+    "HarnessExecuteRequest": {
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 1 },
+        "messageId": { "type": "string", "minLength": 1 },
+        "query": { "type": "string", "minLength": 1 },
+        "standaloneQuery": { "type": ["string", "null"] },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+              "content": { "type": "string" }
+            },
+            "required": ["role", "content"]
+          },
+          "default": []
+        },
+        "sources": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["web", "academic", "discussions"] },
+          "default": ["web"]
+        },
+        "fileIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        },
+        "recursionMode": {
+          "type": "string",
+          "enum": ["parallel", "sequential", "direct"],
+          "default": "parallel"
+        },
+        "k": { "type": "integer", "minimum": 1, "maximum": 4, "default": 1 },
+        "enableWebSearch": { "type": "boolean", "default": true },
+        "systemInstructions": { "type": ["string", "null"] },
+        "modelConfig": { "$ref": "#/$defs/ModelConfig" },
+        "vaneCallbackUrl": { "type": ["string", "null"] }
+      },
+      "required": ["chatId", "messageId", "query", "modelConfig"]
+    },
+    "HarnessStreamEvent": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "phase",
+            "reasoning",
+            "tool_call",
+            "tool_result",
+            "candidate",
+            "selection",
+            "text",
+            "sources",
+            "trajectory",
+            "done",
+            "error"
+          ]
+        },
+        "runId": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "phase": { "type": ["string", "null"] },
+        "content": { "type": ["string", "null"] },
+        "toolName": { "type": ["string", "null"] },
+        "toolArgs": { "type": ["object", "null"] },
+        "citations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/VaneCitation" }
+        },
+        "metadata": { "type": ["object", "null"] }
+      },
+      "required": ["type", "runId", "timestamp"]
+    },
+    "TrajectoryRecord": {
+      "type": "object",
+      "properties": {
+        "runId": { "type": "string" },
+        "chatId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "recursionMode": { "type": "string" },
+        "k": { "type": "integer" },
+        "status": { "type": "string", "enum": ["running", "completed", "error"] },
+        "trajectoryDir": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "citations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/VaneCitation" }
+        },
+        "adoptedHarness": { "type": ["object", "null"] },
+        "experience": { "type": ["object", "null"] },
+        "finalAnswer": { "type": ["string", "null"] },
+        "startedAt": { "type": "string" },
+        "completedAt": { "type": ["string", "null"] }
+      },
+      "required": ["runId", "chatId", "messageId", "recursionMode", "k", "status", "trajectoryDir", "startedAt"]
+    }
+  }
+}

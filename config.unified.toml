@@ -1,0 +1,29 @@
+# Unified Configuration for Vane (apps/vane) + Harness2 (services/harness2)
+version = 1
+
+[services]
+vane_url = "http://127.0.0.1:3000"
+harness2_url = "http://127.0.0.1:8001"
+vane_port = 3000
+harness2_port = 8001
+
+[search]
+searxng_url = ""
+default_sources = ["web"]
+default_top_k = 8
+
+[harness2]
+default_recursion_mode = "parallel" # parallel | sequential | direct
+default_k = 1
+runs_dir = "services/harness2/runs"
+max_tool_iterations = 4
+enable_library_experience = true
+
+[models.defaults]
+chat_provider = "ollama"
+chat_model = "llama3.1:8b"
+embedding_provider = "ollama"
+embedding_model = "llama3.2:3b"
+
+[providers.ollama]
+base_url = "http://localhost:11434"

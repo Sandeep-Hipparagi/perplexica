@@ -1,0 +1,83 @@
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: vane-searxng
+    ports:
+      - "${SEARXNG_PORT:-8080}:8080"
+    volumes:
+      - ./apps/vane/searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ./apps/vane/searxng/limiter.toml:/etc/searxng/limiter.toml:ro
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:${SEARXNG_PORT:-8080}/
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || wget -qO- http://127.0.0.1:8080/ >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  harness2:
+    build:
+      context: .
+      dockerfile: services/harness2/Dockerfile
+    container_name: vane-harness2
+    ports:
+      - "${HARNESS2_PORT:-8001}:8001"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - HARNESS2_HOST=0.0.0.0
+      - HARNESS2_PORT=8001
+      - VANE_INTERNAL_URL=http://vane:3000
+      - SEARXNG_API_URL=http://searxng:8080
+      - HARNESS2_RUNS_DIR=/app/services/harness2/runs
+      - DATA_DIR=/home/vane/data
+    volumes:
+      - harness2-runs:/app/services/harness2/runs
+      - vane-data:/home/vane/data:ro
+      - ./config.unified.toml:/app/config.unified.toml:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  vane:
+    build:
+      context: .
+      dockerfile: apps/vane/Dockerfile.unified
+    container_name: vane-app
+    ports:
+      - "${VANE_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - DATA_DIR=/home/vane/data
+      - HARNESS2_URL=http://harness2:8001
+      - VANE_INTERNAL_URL=http://vane:3000
+      - SEARXNG_API_URL=http://searxng:8080
+    volumes:
+      - vane-data:/home/vane/data
+      - ./config.unified.toml:/app/config.unified.toml:ro
+    depends_on:
+      harness2:
+        condition: service_healthy
+      searxng:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/harness2/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+volumes:
+  vane-data:
+    name: vane-unified-data
+  harness2-runs:
+    name: harness2-unified-runs

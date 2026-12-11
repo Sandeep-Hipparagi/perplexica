@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vane (Perplexica) — Architecture Block Diagrams & Workflow Flowcharts</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elevated: #11182c;
+      --bg-card: #151e36;
+      --bg-card-hover: #1b2744;
+      --border: #273558;
+      --border-strong: #394d7d;
+      --text: #e6ecf8;
+      --text-muted: #98a8cc;
+      --text-dim: #6f80a8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --purple: #c084fc;
+      --cyan: #22d3ee;
+      --code-bg: #0a0f1d;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --svg-bg: #0d1426;
+      --grid-dot: rgba(148, 163, 184, 0.14);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f0f5ff;
+      --border: #d8e1f0;
+      --border-strong: #b4c4e0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --green: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --purple: #7c3aed;
+      --cyan: #0891b2;
+      --code-bg: #f1f5f9;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --svg-bg: #f8fafd;
+      --grid-dot: rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 290px;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .theme-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .nav-search {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .nav-search:focus {
+      border-color: var(--accent);
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 700;
+      margin: 6px 0 4px 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--bg-card-hover);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .nav-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-left: auto;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 36px 80px;
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.10));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .hero h2 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 780px;
+      font-size: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Inspector Panel */
+    .inspector {
+      position: sticky;
+      top: 14px;
+      z-index: 15;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .inspector-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .inspector-pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .inspector-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .inspector-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .inspector-file {
+      font-size: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-2);
+      margin-bottom: 4px;
+    }
+
+    .section h3 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-top: 4px;
+      max-width: 860px;
+    }
+
+    .diagram-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tool-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background-color: var(--svg-bg);
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      padding: 12px;
+      position: relative;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 860px;
+      transition: transform 0.15s ease;
+      transform-origin: top left;
+    }
+
+    /* Interactive SVG Node Styling */
+    .node {
+      cursor: pointer;
+      transition: opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    .node:hover {
+      filter: brightness(1.12);
+    }
+
+    .node.selected > rect,
+    .node.selected > polygon,
+    .node.selected > path {
+      stroke: #fbbf24 !important;
+      stroke-width: 3px !important;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.45));
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Details Cards under diagrams */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .note-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .note-box h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .note-box ul {
+      padding-left: 16px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .note-box li {
+      margin-bottom: 4px;
+    }
+
+    .note-box code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    /* Reference Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      background: var(--bg-elevated);
+    }
+
+    tr:hover td {
+      background: var(--bg-card-hover);
+    }
+
+    .method-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+    }
+
+    .m-get { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .m-post { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .m-del { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">
+        <div class="brand-logo">V</div>
+        <div>
+          <h1>Vane Architecture</h1>
+          <p>ItzCrazyKns/Vane (Perplexica)</p>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeToggle" title="Toggle theme">Theme</button>
+    </div>
+
+    <input type="text" class="nav-search" id="navFilter" placeholder="Filter workflows or routes..." />
+
+    <div>
+      <div class="nav-group-label">Architecture</div>
+      <nav class="nav-links" id="navList">
+        <a class="nav-link active" href="#block-diagram">
+          <span>System Block Diagram</span>
+          <span class="nav-badge">5 Layers</span>
+        </a>
+
+        <div class="nav-group-label">Workflow Flowcharts</div>
+        <a class="nav-link" href="#wf-boot">
+          <span>1. Boot &amp; Setup Wizard</span>
+          <span class="nav-badge">Startup</span>
+        </a>
+        <a class="nav-link" href="#wf-chat">
+          <span>2. Chat SSE &amp; Reconnect</span>
+          <span class="nav-badge">/api/chat</span>
+        </a>
+        <a class="nav-link" href="#wf-classifier">
+          <span>3. Classifier &amp; Widgets</span>
+          <span class="nav-badge">Parallel</span>
+        </a>
+        <a class="nav-link" href="#wf-researcher">
+          <span>4. Researcher ReAct Loop</span>
+          <span class="nav-badge">2/6/25x</span>
+        </a>
+        <a class="nav-link" href="#wf-search-actions">
+          <span>5. Search &amp; Quality Scrape</span>
+          <span class="nav-badge">SearXNG</span>
+        </a>
+        <a class="nav-link" href="#wf-uploads">
+          <span>6. Uploads &amp; RAG Search</span>
+          <span class="nav-badge">RRF k=60</span>
+        </a>
+        <a class="nav-link" href="#wf-api-media">
+          <span>7. API Search, Media &amp; Discover</span>
+          <span class="nav-badge">Endpoints</span>
+        </a>
+
+        <div class="nav-group-label">Reference</div>
+        <a class="nav-link" href="#api-reference">
+          <span>API Routes &amp; Storage Map</span>
+          <span class="nav-badge">14 Routes</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      Click any block or flowchart node to inspect its source file, symbol, and behavior in the sticky bar above.
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h2>Vane Repository — Block Diagrams &amp; Workflow Flowcharts</h2>
+          <p>
+            End-to-end visual guide generated directly from the cloned Next.js App Router codebase in
+            <code>c:\Users\sudh3\Downloads\Perplexica</code>. Covers system layers, SSE block-patch streaming,
+            session replay/reconnection, multi-mode agentic research, Playwright scraping, RAG file uploads, and API routes.
+          </p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">14</div>
+          <div class="stat-label">Next.js App Router API Routes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">7</div>
+          <div class="stat-label">Registered Researcher Actions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Widgets (Weather, Stock, Calc)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">8</div>
+          <div class="stat-label">LLM &amp; Embedding Providers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">2</div>
+          <div class="stat-label">SQLite Tables (chats, messages)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Node Inspector -->
+    <div class="inspector" id="inspector">
+      <div class="inspector-left">
+        <span class="inspector-pill" id="inspTag">Inspector</span>
+        <div>
+          <div class="inspector-title" id="inspTitle">Click any block or flowchart node</div>
+          <div class="inspector-desc" id="inspDesc">Inspect exact source files, classes, Zod schemas, and data flow details.</div>
+        </div>
+      </div>
+      <div class="inspector-file mono" id="inspFile">src/</div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 0. SYSTEM ARCHITECTURE BLOCK DIAGRAM -->
+    <!-- ===================================================================== -->
+    <section class="section" id="block-diagram">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Architecture Overview</span>
+          <h3>System Architecture Block Diagram</h3>
+          <p class="section-sub">
+            Five-layer decomposition of Vane: Client React UI &amp; ChatContext, Next.js App Router API Surface,
+            Agentic Orchestration &amp; Session Streaming, Pluggable Registries (Actions, Widgets, Providers), and Persistence + External Services.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-block', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-block', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-block')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-block" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arr-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+            </marker>
+            <marker id="arr-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+            </marker>
+          </defs>
+
+          <!-- Layer Band Containers -->
+          <rect x="20" y="16" width="1160" height="120" rx="14" fill="rgba(56,189,248,0.06)" stroke="#23406e" stroke-dasharray="5 4"/>
+          <text x="36" y="38" fill="#38bdf8" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 1 — CLIENT UI &amp; STATE (NEXT.JS APP / REACT)</text>
+
+          <rect x="20" y="156" width="1160" height="118" rx="14" fill="rgba(129,140,248,0.06)" stroke="#313972" stroke-dasharray="5 4"/>
+          <text x="36" y="178" fill="#818cf8" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 2 — NEXT.JS ROUTE HANDLERS (/api/*)</text>
+
+          <rect x="20" y="294" width="1160" height="142" rx="14" fill="rgba(192,132,252,0.06)" stroke="#4c3575" stroke-dasharray="5 4"/>
+          <text x="36" y="316" fill="#c084fc" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 3 — AGENTIC ORCHESTRATION &amp; REAL-TIME SESSION STREAMING</text>
+
+          <rect x="20" y="456" width="1160" height="136" rx="14" fill="rgba(52,211,153,0.06)" stroke="#1e5c4a" stroke-dasharray="5 4"/>
+          <text x="36" y="478" fill="#34d399" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 4 — REGISTRIES, TOOLS, WIDGETS &amp; MODEL PROVIDERS</text>
+
+          <rect x="20" y="612" width="1160" height="130" rx="14" fill="rgba(251,191,36,0.06)" stroke="#6b5218" stroke-dasharray="5 4"/>
+          <text x="36" y="634" fill="#fbbf24" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 5 — PERSISTENCE, CONTAINER RUNTIME &amp; EXTERNAL SERVICES</text>
+
+          <!-- Layer 1 Blocks -->
+          <g class="node" data-tag="UI Shell" data-title="RootLayout &amp; SetupWizard" data-desc="Checks configManager.isSetupComplete() on SSR. Renders SetupWizard until setup-complete is posted, otherwise wraps app in ChatProvider + Sidebar." data-file="src/app/layout.tsx | src/components/Setup/SetupWizard.tsx">
+            <rect x="38" y="50" width="215" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="145" y="77" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">RootLayout &amp; SetupWizard</text>
+            <text x="145" y="96" text-anchor="middle" fill="#98a8cc" font-size="11">SSR setup check + Sidebar</text>
+          </g>
+
+          <g class="node" data-tag="Client Hook" data-title="ChatProvider (useChat)" data-desc="Manages messages, sections, RFC6902 block patching, stream reading, auto-reconnect on 'answering' status, rewrite(), and post-answer suggestions/media triggers." data-file="src/lib/hooks/useChat.tsx">
+            <rect x="275" y="50" width="250" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="400" y="77" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">ChatProvider (useChat.tsx)</text>
+            <text x="400" y="96" text-anchor="middle" fill="#98a8cc" font-size="11">SSE reader + rfc6902 + reconnect</text>
+          </g>
+
+          <g class="node" data-tag="UI Components" data-title="ChatWindow, AssistantSteps &amp; Widgets" data-desc="Renders EmptyChat, MessageBox, Citation chips, ThinkBox, AssistantSteps (subSteps), Weather/Stock/Calculation widgets, and SettingsDialogue." data-file="src/components/ChatWindow.tsx | src/components/Widgets/Renderer.tsx">
+            <rect x="548" y="50" width="280" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="688" y="77" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">ChatWindow, Steps &amp; Widgets</text>
+            <text x="688" y="96" text-anchor="middle" fill="#98a8cc" font-size="11">Citations, ThinkBox, Media, Settings</text>
+          </g>
+
+          <g class="node" data-tag="Pages" data-title="Library &amp; Discover Pages" data-desc="Library (/library) manages saved chats; Discover (/discover) renders topic-filtered news cards across tech, finance, art, sports, and entertainment." data-file="src/app/library/page.tsx | src/app/discover/page.tsx">
+            <rect x="850" y="50" width="310" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="1005" y="77" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Discover, Library &amp; /c/[chatId]</text>
+            <text x="1005" y="96" text-anchor="middle" fill="#98a8cc" font-size="11">Topic news feed &amp; persisted threads</text>
+          </g>
+
+          <!-- Layer 2 Blocks -->
+          <g class="node" data-tag="API Route" data-title="POST /api/chat &amp; POST /api/reconnect/[id]" data-desc="Validates request with Zod, loads Chat &amp; Embedding models, creates SessionManager, launches SearchAgent.searchAsync(), streams NDJSON SSE events, and ensures chat record exists." data-file="src/app/api/chat/route.ts | src/app/api/reconnect/[id]/route.ts">
+            <rect x="38" y="190" width="250" height="70" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="163" y="217" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">/api/chat &amp; /api/reconnect/[id]</text>
+            <text x="163" y="236" text-anchor="middle" fill="#98a8cc" font-size="11">Zod validation + NDJSON SSE stream</text>
+          </g>
+
+          <g class="node" data-tag="API Route" data-title="POST /api/search" data-desc="Programmatic headless search endpoint using APISearchAgent. Supports JSON response (stream: false) or SSE streaming (stream: true) with init/sources/response/done events." data-file="src/app/api/search/route.ts">
+            <rect x="308" y="190" width="185" height="70" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="400" y="217" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">POST /api/search</text>
+            <text x="400" y="236" text-anchor="middle" fill="#98a8cc" font-size="11">REST / SSE via APISearchAgent</text>
+          </g>
+
+          <g class="node" data-tag="API Route" data-title="POST /api/uploads" data-desc="Accepts multipart FormData files + embedding model provider/key, extracts text (PDF/DOCX/TXT), chunks (512/128), embeds, and saves to data/uploads." data-file="src/app/api/uploads/route.ts">
+            <rect x="513" y="190" width="195" height="70" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="610" y="217" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">POST /api/uploads</text>
+            <text x="610" y="236" text-anchor="middle" fill="#98a8cc" font-size="11">PDF / DOCX / TXT chunk + embed</text>
+          </g>
+
+          <g class="node" data-tag="API Route" data-title="Media, Discover, Suggestions &amp; Weather" data-desc="/api/images, /api/videos, /api/suggestions, /api/discover (Bing News via SearXNG), and /api/weather (Open-Meteo)." data-file="src/app/api/images/route.ts | /videos | /discover | /suggestions | /weather">
+            <rect x="728" y="190" width="225" height="70" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="840" y="217" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Media, Discover &amp; Weather</text>
+            <text x="840" y="236" text-anchor="middle" fill="#98a8cc" font-size="11">/images /videos /discover /weather</text>
+          </g>
+
+          <g class="node" data-tag="API Route" data-title="Config, Providers &amp; Chats CRUD" data-desc="/api/config, /api/config/setup-complete, /api/providers (GET/POST/DELETE/PATCH + /models), and /api/chats + /api/chats/[id]." data-file="src/app/api/config/route.ts | /providers/route.ts | /chats/route.ts">
+            <rect x="973" y="190" width="188" height="70" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="1067" y="217" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Config, Providers, Chats</text>
+            <text x="1067" y="236" text-anchor="middle" fill="#98a8cc" font-size="11">CRUD + setup-complete</text>
+          </g>
+
+          <!-- Layer 3 Blocks -->
+          <g class="node" data-tag="Orchestrator" data-title="SearchAgent &amp; APISearchAgent" data-desc="Persists message row ('answering'), calls classify(), launches WidgetExecutor.executeAll() &amp; Researcher.research() in parallel, streams Writer LLM answer, and saves completed blocks to SQLite." data-file="src/lib/agents/search/index.ts | src/lib/agents/search/api.ts">
+            <rect x="38" y="332" width="250" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="163" y="362" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">SearchAgent / APISearchAgent</text>
+            <text x="163" y="381" text-anchor="middle" fill="#98a8cc" font-size="11">Classify -&gt; Parallel Widgets + Research</text>
+            <text x="163" y="399" text-anchor="middle" fill="#c084fc" font-size="11">-&gt; Writer LLM streamText()</text>
+          </g>
+
+          <g class="node" data-tag="Session Bus" data-title="SessionManager (EventEmitter + Replay)" data-desc="In-memory Map (30-min TTL) storing blocks &amp; full event history. Applies RFC6902 patches to blocks and replays prior events on reconnect." data-file="src/lib/session.ts">
+            <rect x="308" y="332" width="215" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="415" y="362" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">SessionManager</text>
+            <text x="415" y="381" text-anchor="middle" fill="#98a8cc" font-size="11">Blocks Map + Event Replay</text>
+            <text x="415" y="399" text-anchor="middle" fill="#c084fc" font-size="11">30m TTL | rfc6902 patches</text>
+          </g>
+
+          <g class="node" data-tag="Classifier" data-title="classify() Structured Intent Router" data-desc="Uses llm.generateObject(schema) to decide skipSearch, personalSearch, academicSearch, discussionSearch, widget flags, and standaloneFollowUp." data-file="src/lib/agents/search/classifier.ts">
+            <rect x="543" y="332" width="200" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="643" y="362" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Classifier (classify)</text>
+            <text x="643" y="381" text-anchor="middle" fill="#98a8cc" font-size="11">Zod generateObject() flags</text>
+            <text x="643" y="399" text-anchor="middle" fill="#c084fc" font-size="11">+ standaloneFollowUp</text>
+          </g>
+
+          <g class="node" data-tag="ReAct Agent" data-title="Researcher Iterative Agent Loop" data-desc="Runs up to 2 (speed), 6 (balanced), or 25 (quality) tool-calling iterations. Streams __reasoning_preamble plans, runs ActionRegistry.executeAll(), and merges duplicate URLs." data-file="src/lib/agents/search/researcher/index.ts">
+            <rect x="763" y="332" width="225" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="875" y="362" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Researcher Loop</text>
+            <text x="875" y="381" text-anchor="middle" fill="#98a8cc" font-size="11">Max iter: 2 / 6 / 25</text>
+            <text x="875" y="399" text-anchor="middle" fill="#c084fc" font-size="11">Tool calls + URL dedup</text>
+          </g>
+
+          <g class="node" data-tag="Aux Agents" data-title="Media &amp; Suggestion Agents" data-desc="searchImages() and searchVideos() rewrite query via LLM then hit SearXNG; generateSuggestions() generates follow-up questions from chatHistory." data-file="src/lib/agents/media/image.ts | video.ts | suggestions/index.ts">
+            <rect x="1008" y="332" width="153" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="1084" y="362" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Media &amp; Suggest</text>
+            <text x="1084" y="381" text-anchor="middle" fill="#98a8cc" font-size="11">Image, Video,</text>
+            <text x="1084" y="399" text-anchor="middle" fill="#c084fc" font-size="11">Follow-up chips</text>
+          </g>
+
+          <!-- Layer 4 Blocks -->
+          <g class="node" data-tag="Registry" data-title="ActionRegistry (7 Actions)" data-desc="Registers web_search, academic_search, social_search, uploads_search, scrape_url, __reasoning_preamble, and done. Filters enabled actions per mode/sources/classification." data-file="src/lib/agents/search/researcher/actions/registry.ts">
+            <rect x="38" y="492" width="265" height="82" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="170" y="520" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">ActionRegistry (7 Actions)</text>
+            <text x="170" y="539" text-anchor="middle" fill="#98a8cc" font-size="11">web | academic | social | uploads</text>
+            <text x="170" y="556" text-anchor="middle" fill="#34d399" font-size="11">scrape_url | plan | done</text>
+          </g>
+
+          <g class="node" data-tag="Widgets" data-title="WidgetExecutor (3 Widgets)" data-desc="Executes weatherWidget (Nominatim + Open-Meteo), stockWidget (yahoo-finance2 quotes + charts), and calculationWidget (mathjs evaluate)." data-file="src/lib/agents/search/widgets/executor.ts">
+            <rect x="323" y="492" width="215" height="82" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="430" y="520" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">WidgetExecutor</text>
+            <text x="430" y="539" text-anchor="middle" fill="#98a8cc" font-size="11">Weather, Stock, Calculation</text>
+            <text x="430" y="556" text-anchor="middle" fill="#34d399" font-size="11">Emits widget blocks + context</text>
+          </g>
+
+          <g class="node" data-tag="Scraper &amp; RAG" data-title="Scraper &amp; UploadManager / UploadStore" data-desc="Scraper uses Playwright chromium-headless-shell (idle kill 30s) + JSDOM + Mozilla Readability. UploadManager parses PDF/DOCX/TXT; UploadStore ranks chunks with cosine similarity + RRF." data-file="src/lib/scraper.ts | src/lib/uploads/manager.ts | src/lib/uploads/store.ts">
+            <rect x="558" y="492" width="275" height="82" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="695" y="520" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Scraper &amp; UploadStore (RAG)</text>
+            <text x="695" y="539" text-anchor="middle" fill="#98a8cc" font-size="11">Playwright + Readability | pdf-parse</text>
+            <text x="695" y="556" text-anchor="middle" fill="#34d399" font-size="11">officeparser | Cosine + RRF (k=60)</text>
+          </g>
+
+          <g class="node" data-tag="Models" data-title="ModelRegistry &amp; 8 Providers" data-desc="Loads configured providers (OpenAI, Ollama, Gemini, Transformers, Groq, Lemonade, Anthropic, LMStudio) exposing BaseLLM &amp; BaseEmbedding interfaces." data-file="src/lib/models/registry.ts | src/lib/models/providers/index.ts">
+            <rect x="853" y="492" width="308" height="82" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="1007" y="520" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">ModelRegistry (8 Providers)</text>
+            <text x="1007" y="539" text-anchor="middle" fill="#98a8cc" font-size="11">OpenAI, Anthropic, Gemini, Groq,</text>
+            <text x="1007" y="556" text-anchor="middle" fill="#34d399" font-size="11">Ollama, LMStudio, Lemonade, Transformers</text>
+          </g>
+
+          <!-- Layer 5 Blocks -->
+          <g class="node" data-tag="Database" data-title="SQLite + Drizzle ORM" data-desc="Stores chats (id, title, sources, files) and messages (messageId, chatId, backendId, query, responseBlocks JSON, status). Auto-migrated via instrumentation.ts." data-file="src/lib/db/index.ts | src/lib/db/schema.ts | src/lib/db/migrate.ts">
+            <rect x="38" y="648" width="235" height="76" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="155" y="676" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">SQLite (Drizzle ORM)</text>
+            <text x="155" y="695" text-anchor="middle" fill="#98a8cc" font-size="11">Tables: chats, messages</text>
+            <text x="155" y="712" text-anchor="middle" fill="#fbbf24" font-size="11">data/db.sqlite</text>
+          </g>
+
+          <g class="node" data-tag="File Storage" data-title="ConfigManager &amp; File Store" data-desc="Persists config.json (setupComplete, modelProviders, searxngURL) and uploaded files + *.content.json embedding chunks under data/uploads/." data-file="src/lib/config/index.ts | data/config.json | data/uploads/">
+            <rect x="293" y="648" width="245" height="76" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="415" y="676" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Config &amp; Uploads Disk Store</text>
+            <text x="415" y="695" text-anchor="middle" fill="#98a8cc" font-size="11">data/config.json</text>
+            <text x="415" y="712" text-anchor="middle" fill="#fbbf24" font-size="11">data/uploads/*.content.json</text>
+          </g>
+
+          <g class="node" data-tag="Search Engine" data-title="SearXNG Metasearch Engine" data-desc="Bundled in Docker container (entrypoint.sh starts Flask SearXNG on :8080 inside container) or external SEARXNG_API_URL. Queried via /search?format=json." data-file="src/lib/searxng.ts | entrypoint.sh | searxng/">
+            <rect x="558" y="648" width="255" height="76" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="685" y="676" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">SearXNG Instance</text>
+            <text x="685" y="695" text-anchor="middle" fill="#98a8cc" font-size="11">Web, arXiv, Scholar, PubMed,</text>
+            <text x="685" y="712" text-anchor="middle" fill="#fbbf24" font-size="11">Reddit, YouTube, Bing Images/News</text>
+          </g>
+
+          <g class="node" data-tag="External APIs" data-title="External LLM &amp; Data APIs" data-desc="Remote/local LLM endpoints, Open-Meteo Forecast API, OpenStreetMap Nominatim Geocoder, Yahoo Finance API, and live target web pages." data-file="OpenAI / Ollama / Open-Meteo / Nominatim / Yahoo Finance">
+            <rect x="833" y="648" width="328" height="76" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="997" y="676" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">External LLM &amp; Data APIs</text>
+            <text x="997" y="695" text-anchor="middle" fill="#98a8cc" font-size="11">LLM/Embedding APIs, Open-Meteo,</text>
+            <text x="997" y="712" text-anchor="middle" fill="#fbbf24" font-size="11">Nominatim, Yahoo Finance, Web Pages</text>
+          </g>
+
+          <!-- Connectors -->
+          <path d="M 400 120 L 400 154 L 163 154 L 163 188" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+          <path d="M 688 120 L 688 154 L 840 154 L 840 188" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+          <path d="M 1005 120 L 1005 154 L 1067 154 L 1067 188" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-cyan)"/>
+
+          <path d="M 163 260 L 163 330" fill="none" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <path d="M 400 260 L 400 284 L 220 284 L 220 330" fill="none" stroke="#818cf8" stroke-width="1.6" marker-end="url(#arr-indigo)"/>
+          <path d="M 288 375 L 306 375" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+          <path d="M 163 418 L 163 438 L 643 438 L 643 420" fill="none" stroke="#c084fc" stroke-width="1.6" marker-end="url(#arr-indigo)"/>
+          <path d="M 743 375 L 761 375" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <path d="M 875 418 L 875 446 L 170 446 L 170 490" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 195 418 L 195 446 L 430 446 L 430 490" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-green)"/>
+          <path d="M 610 260 L 610 490" fill="none" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-indigo)"/>
+
+          <path d="M 170 574 L 170 598 L 685 598 L 685 646" fill="none" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <path d="M 430 574 L 430 604 L 960 604 L 960 646" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+          <path d="M 695 574 L 695 600 L 415 600 L 415 646" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+          <path d="M 1007 574 L 1007 646" fill="none" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <path d="M 120 418 L 120 646" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+        </svg>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Client UI &amp; Hooks</div>
+        <div class="legend-item"><span class="swatch" style="background:#818cf8"></span>Next.js API Handlers</div>
+        <div class="legend-item"><span class="swatch" style="background:#c084fc"></span>Agent Orchestration &amp; Session Bus</div>
+        <div class="legend-item"><span class="swatch" style="background:#34d399"></span>Registries, Tools &amp; Models</div>
+        <div class="legend-item"><span class="swatch" style="background:#fbbf24"></span>Storage, SearXNG &amp; External APIs</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 1. BOOT, MIGRATIONS & SETUP WIZARD -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-boot">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 1</span>
+          <h3>Server Boot, Container Startup &amp; First-Run Setup Wizard</h3>
+          <p class="section-sub">
+            From Docker <code>entrypoint.sh</code> and Next.js <code>instrumentation.ts</code> to SQLite Drizzle migrations,
+            environment-based config hydration, and the gating <code>SetupWizard</code> in <code>RootLayout</code>.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-boot', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-boot', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-boot')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-boot" viewBox="0 0 1180 430" xmlns="http://www.w3.org/2000/svg">
+          <!-- Start -->
+          <g class="node" data-tag="Boot" data-title="Docker entrypoint.sh" data-desc="Starts bundled Flask SearXNG on port 8080 (waiting up to 30s health check), then execs 'node server.js' for Next.js." data-file="entrypoint.sh">
+            <rect x="28" y="42" width="165" height="58" rx="29" fill="#132a3e" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="110" y="68" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Container Start</text>
+            <text x="110" y="85" text-anchor="middle" fill="#98a8cc" font-size="10.5">SearXNG :8080 -&gt; node</text>
+          </g>
+
+          <g class="node" data-tag="Hook" data-title="Next.js instrumentation.register()" data-desc="Runs once on Node.js runtime startup. Imports ./lib/db/migrate to execute Drizzle migrations, then loads ./lib/config/index." data-file="src/instrumentation.ts">
+            <rect x="228" y="38" width="195" height="66" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="325" y="65" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">instrumentation.ts</text>
+            <text x="325" y="83" text-anchor="middle" fill="#98a8cc" font-size="10.5">register() [NEXT_RUNTIME=nodejs]</text>
+          </g>
+
+          <g class="node" data-tag="DB" data-title="Drizzle SQLite Migration" data-desc="Applies SQL migrations from drizzle/ into SQLite database (data/db.sqlite) creating chats &amp; messages tables." data-file="src/lib/db/migrate.ts | src/lib/db/schema.ts">
+            <rect x="458" y="38" width="185" height="66" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="550" y="65" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">SQLite Migrate</text>
+            <text x="550" y="83" text-anchor="middle" fill="#98a8cc" font-size="10.5">chats &amp; messages tables</text>
+          </g>
+
+          <g class="node" data-tag="Config" data-title="ConfigManager Initialization" data-desc="Reads or creates data/config.json (v1), then hydrates modelProviders &amp; SEARXNG_API_URL from environment variables via initializeFromEnv()." data-file="src/lib/config/index.ts">
+            <rect x="678" y="38" width="215" height="66" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="785" y="65" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">ConfigManager Init</text>
+            <text x="785" y="83" text-anchor="middle" fill="#98a8cc" font-size="10.5">data/config.json + ENV sync</text>
+          </g>
+
+          <g class="node" data-tag="SSR" data-title="RootLayout Request Check" data-desc="Evaluates configManager.isSetupComplete() dynamically (force-dynamic) on every SSR render." data-file="src/app/layout.tsx">
+            <rect x="928" y="38" width="215" height="66" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="1035" y="65" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">RootLayout SSR</text>
+            <text x="1035" y="83" text-anchor="middle" fill="#98a8cc" font-size="10.5">isSetupComplete()?</text>
+          </g>
+
+          <!-- Decision Diamond -->
+          <g class="node" data-tag="Decision" data-title="Setup Complete Branch" data-desc="If setupComplete === true in config.json, mounts ChatProvider + Sidebar + page children. Otherwise blocks with SetupWizard." data-file="src/app/layout.tsx">
+            <polygon points="620,165 730,220 620,275 510,220" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="620" y="216" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">setupComplete</text>
+            <text x="620" y="233" text-anchor="middle" fill="#c084fc" font-size="11">== true?</text>
+          </g>
+
+          <!-- False branch -->
+          <g class="node" data-tag="Wizard" data-title="SetupWizard UI" data-desc="Guides user through adding Model Providers (POST /api/providers), configuring SearXNG URL (POST /api/config), and completing onboarding." data-file="src/components/Setup/SetupWizard.tsx | SetupConfig.tsx">
+            <rect x="120" y="187" width="240" height="66" rx="10" fill="#2e1624" stroke="#fb7185" stroke-width="1.6"/>
+            <text x="240" y="214" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Render SetupWizard</text>
+            <text x="240" y="232" text-anchor="middle" fill="#98a8cc" font-size="10.5">Add Providers &amp; SearXNG URL</text>
+          </g>
+
+          <g class="node" data-tag="API" data-title="POST /api/config/setup-complete" data-desc="Calls configManager.markSetupComplete(), writes setupComplete: true to data/config.json, and reloads into main app." data-file="src/app/api/config/setup-complete/route.ts">
+            <rect x="120" y="315" width="240" height="66" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="240" y="342" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /setup-complete</text>
+            <text x="240" y="360" text-anchor="middle" fill="#98a8cc" font-size="10.5">Save setupComplete=true</text>
+          </g>
+
+          <!-- True branch -->
+          <g class="node" data-tag="Client Init" data-title="ChatProvider checkConfig()" data-desc="Fetches GET /api/providers, reconciles chatModelKey &amp; embeddingModelKey in localStorage, sets isConfigReady=true." data-file="src/lib/hooks/useChat.tsx">
+            <rect x="835" y="187" width="275" height="66" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="972" y="214" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Mount ChatProvider + Sidebar</text>
+            <text x="972" y="232" text-anchor="middle" fill="#98a8cc" font-size="10.5">GET /api/providers -&gt; localStorage</text>
+          </g>
+
+          <g class="node" data-tag="Ready" data-title="App Ready (Chat / Library / Discover)" data-desc="User can start a new chat, load /c/[chatId], browse /discover, or manage history in /library." data-file="src/app/page.tsx | src/app/c/[chatId]/page.tsx">
+            <rect x="835" y="315" width="275" height="58" rx="29" fill="#102a27" stroke="#34d399" stroke-width="1.8"/>
+            <text x="972" y="341" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Workspace Ready</text>
+            <text x="972" y="358" text-anchor="middle" fill="#98a8cc" font-size="10.5">ChatWindow / Discover / Library</text>
+          </g>
+
+          <!-- Arrows -->
+          <line x1="193" y1="71" x2="226" y2="71" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+          <line x1="423" y1="71" x2="456" y2="71" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="643" y1="71" x2="676" y2="71" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <line x1="893" y1="71" x2="926" y2="71" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 1035 104 L 1035 142 L 620 142 L 620 163" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+
+          <line x1="510" y1="220" x2="362" y2="220" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arr-rose)"/>
+          <text x="438" y="211" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="700">NO</text>
+
+          <line x1="240" y1="253" x2="240" y2="313" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arr-rose)"/>
+          <path d="M 360 348 L 620 348 L 620 277" fill="none" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-indigo)"/>
+
+          <line x1="730" y1="220" x2="833" y2="220" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <text x="780" y="211" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">YES</text>
+
+          <line x1="972" y1="253" x2="972" y2="313" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. INTERACTIVE CHAT SSE & RECONNECT WORKFLOW -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-chat">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 2</span>
+          <h3>Interactive Chat, NDJSON SSE Streaming &amp; Session Reconnect</h3>
+          <p class="section-sub">
+            How <code>useChat.sendMessage()</code>, <code>POST /api/chat</code>, <code>SearchAgent.searchAsync()</code>,
+            and <code>SessionManager</code> coordinate real-time block creation, RFC6902 JSON patches, page-reload reconnection, message rewrite, and post-completion suggestions/media.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-chat', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-chat', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-chat')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-chat" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg">
+          <!-- Row 1: Client Submit -> API Validation -> Session -->
+          <g class="node" data-tag="Client" data-title="useChat.sendMessage() / rewrite()" data-desc="Appends optimistic message (status: 'answering'), updates URL to /c/{chatId}, and POSTs to /api/chat with history, sources, files, optimizationMode, chatModel, embeddingModel." data-file="src/lib/hooks/useChat.tsx">
+            <rect x="30" y="34" width="215" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="137" y="62" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">User Submits Query</text>
+            <text x="137" y="80" text-anchor="middle" fill="#98a8cc" font-size="10.5">sendMessage() / rewrite()</text>
+          </g>
+
+          <g class="node" data-tag="API" data-title="POST /api/chat (Zod + Models)" data-desc="Validates body via bodySchema, loads Chat LLM + Embedding model concurrently from ModelRegistry, converts history tuples, creates SessionManager." data-file="src/app/api/chat/route.ts">
+            <rect x="280" y="34" width="235" height="70" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="397" y="62" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/chat</text>
+            <text x="397" y="80" text-anchor="middle" fill="#98a8cc" font-size="10.5">Zod validate + load LLM/Embed</text>
+          </g>
+
+          <g class="node" data-tag="Session" data-title="SessionManager.createSession()" data-desc="Creates UUID session in global Map (30-min TTL). Subscribes SSE writer to emit 'block', 'updateBlock' (rfc6902 patch), 'researchComplete', 'messageEnd', 'error'." data-file="src/lib/session.ts">
+            <rect x="550" y="34" width="240" height="70" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="670" y="62" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">SessionManager + SSE</text>
+            <text x="670" y="80" text-anchor="middle" fill="#98a8cc" font-size="10.5">TransformStream NDJSON writer</text>
+          </g>
+
+          <g class="node" data-tag="DB" data-title="ensureChatExists() + Message Row" data-desc="Inserts chat row if new. SearchAgent inserts message (status='answering', backendId=session.id) or on rewrite deletes messages with id > exists.id and resets blocks." data-file="src/app/api/chat/route.ts | src/lib/agents/search/index.ts">
+            <rect x="825" y="34" width="335" height="70" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="992" y="62" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">SQLite Upsert (chats &amp; messages)</text>
+            <text x="992" y="80" text-anchor="middle" fill="#98a8cc" font-size="10.5">New msg OR rewrite (&gt;id delete + reset)</text>
+          </g>
+
+          <!-- Row 2: SearchAgent Execution -->
+          <g class="node" data-tag="Agent" data-title="classify() -&gt; Parallel Widgets + Researcher" data-desc="Runs classifier, then Promise.all([WidgetExecutor.executeAll, Researcher.research]). Emits widget, research, and source blocks + 'researchComplete'." data-file="src/lib/agents/search/index.ts">
+            <rect x="825" y="158" width="335" height="76" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="992" y="187" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Classify -&gt; Widgets + Researcher</text>
+            <text x="992" y="206" text-anchor="middle" fill="#98a8cc" font-size="10.5">Emits widget/research/source blocks</text>
+            <text x="992" y="222" text-anchor="middle" fill="#c084fc" font-size="10.5">Then emits { type: 'researchComplete' }</text>
+          </g>
+
+          <g class="node" data-tag="Writer" data-title="Writer LLM Answer Streaming" data-desc="Builds getWriterPrompt(searchResults + widgetContext, systemInstructions, mode). Calls llm.streamText(), emits initial TextBlock then RFC6902 replace /data patches." data-file="src/lib/agents/search/index.ts | src/lib/prompts/search/writer.ts">
+            <rect x="490" y="158" width="295" height="76" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="637" y="187" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Writer LLM streamText()</text>
+            <text x="637" y="206" text-anchor="middle" fill="#98a8cc" font-size="10.5">Emits TextBlock -&gt; updateBlock patches</text>
+            <text x="637" y="222" text-anchor="middle" fill="#34d399" font-size="10.5">Cites &lt;result index=N&gt; tags</text>
+          </g>
+
+          <g class="node" data-tag="Persist" data-title="Session End &amp; SQLite Persist" data-desc="Emits 'end' (mapped to messageEnd in SSE), then updates messages row in SQLite with status='completed' and full responseBlocks array." data-file="src/lib/agents/search/index.ts">
+            <rect x="190" y="158" width="260" height="76" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="320" y="187" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Emit messageEnd + Save DB</text>
+            <text x="320" y="206" text-anchor="middle" fill="#98a8cc" font-size="10.5">status='completed'</text>
+            <text x="320" y="222" text-anchor="middle" fill="#fbbf24" font-size="10.5">responseBlocks = session.getAllBlocks()</text>
+          </g>
+
+          <!-- Row 3: Client Parsing & Post-Processing -->
+          <g class="node" data-tag="Client Stream" data-title="Client NDJSON Parser &amp; Citation Links" data-desc="useChat reads ReadableStream lines, applies block/updateBlock (rfc6902), converts [1,2] into &lt;citation href=...&gt; tags and closes open &lt;think&gt; tags in useMemo." data-file="src/lib/hooks/useChat.tsx">
+            <rect x="30" y="295" width="320" height="76" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="190" y="324" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Client Stream &amp; Section Builder</text>
+            <text x="190" y="343" text-anchor="middle" fill="#98a8cc" font-size="10.5">applyPatch() + [N] -&gt; &lt;citation&gt; JSX</text>
+            <text x="190" y="359" text-anchor="middle" fill="#38bdf8" font-size="10.5">Handles &lt;think&gt; reasoning blocks</text>
+          </g>
+
+          <g class="node" data-tag="Decision" data-title="Post-messageEnd Triggers" data-desc="When messageEnd arrives: updates chatHistory, checks getAutoMediaSearch() to trigger image/video buttons, and fetches follow-up suggestions if sources exist." data-file="src/lib/hooks/useChat.tsx">
+            <polygon points="505,286 620,333 505,380 390,333" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="505" y="329" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">messageEnd</text>
+            <text x="505" y="345" text-anchor="middle" fill="#c084fc" font-size="10.5">Post-Hooks</text>
+          </g>
+
+          <g class="node" data-tag="Auto Media" data-title="Auto Image &amp; Video Search" data-desc="If autoMediaSearch preference is enabled, clicks #search-images-{id} and #search-videos-{id} after 200ms, calling POST /api/images and POST /api/videos." data-file="src/lib/hooks/useChat.tsx | src/components/SearchImages.tsx">
+            <rect x="670" y="280" width="235" height="58" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="787" y="305" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Auto Media Search</text>
+            <text x="787" y="322" text-anchor="middle" fill="#98a8cc" font-size="10.5">POST /api/images &amp; /api/videos</text>
+          </g>
+
+          <g class="node" data-tag="Suggestions" data-title="getSuggestions() Follow-Ups" data-desc="If source blocks exist and no suggestion block yet, calls POST /api/suggestions and appends a 'suggestion' block." data-file="src/lib/actions.ts | src/app/api/suggestions/route.ts">
+            <rect x="670" y="352" width="235" height="58" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="787" y="377" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Generate Suggestions</text>
+            <text x="787" y="394" text-anchor="middle" fill="#98a8cc" font-size="10.5">POST /api/suggestions -&gt; chips</text>
+          </g>
+
+          <!-- Row 4: Reconnect Flow -->
+          <rect x="30" y="445" width="1130" height="145" rx="12" fill="rgba(251,113,133,0.06)" stroke="#702840" stroke-dasharray="5 4"/>
+          <text x="48" y="468" fill="#fb7185" font-size="11" font-weight="700" letter-spacing="1.1">PAGE RELOAD / MID-STREAM RECONNECTION PATH</text>
+
+          <g class="node" data-tag="Reload" data-title="Open /c/[chatId] -&gt; GET /api/chats/[id]" data-desc="loadMessages() fetches saved chat &amp; messages from SQLite and populates chatHistory." data-file="src/lib/hooks/useChat.tsx | src/app/api/chats/[id]/route.ts">
+            <rect x="52" y="490" width="235" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="169" y="520" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Load /c/[chatId]</text>
+            <text x="169" y="538" text-anchor="middle" fill="#98a8cc" font-size="10.5">GET /api/chats/[id]</text>
+          </g>
+
+          <g class="node" data-tag="Check" data-title="checkReconnect() Status Check" data-desc="Inspects lastMsg.status === 'answering'. If still answering, calls POST /api/reconnect/{lastMsg.backendId}." data-file="src/lib/hooks/useChat.tsx">
+            <polygon points="435,482 545,526 435,570 325,526" fill="#2e1624" stroke="#fb7185" stroke-width="1.8"/>
+            <text x="435" y="522" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">lastMsg.status</text>
+            <text x="435" y="538" text-anchor="middle" fill="#fb7185" font-size="10.5">== 'answering'?</text>
+          </g>
+
+          <g class="node" data-tag="Reconnect" data-title="POST /api/reconnect/[id]" data-desc="Looks up SessionManager.getSession(backendId). Subscribes to EventEmitter AND replays all buffered events[0..N] in order, then streams live chunks." data-file="src/app/api/reconnect/[id]/route.ts | src/lib/session.ts">
+            <rect x="605" y="490" width="295" height="72" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="752" y="520" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/reconnect/[backendId]</text>
+            <text x="752" y="538" text-anchor="middle" fill="#98a8cc" font-size="10.5">Replays buffered events + streams live</text>
+          </g>
+
+          <g class="node" data-tag="Resume" data-title="Resume UI Streaming" data-desc="Feeds replayed + live NDJSON frames back into getMessageHandler(lastMsg), seamlessly restoring progress." data-file="src/lib/hooks/useChat.tsx">
+            <rect x="940" y="494" width="195" height="62" rx="31" fill="#102a27" stroke="#34d399" stroke-width="1.8"/>
+            <text x="1037" y="522" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">UI Seamlessly Resumes</text>
+            <text x="1037" y="538" text-anchor="middle" fill="#98a8cc" font-size="10.5">getMessageHandler()</text>
+          </g>
+
+          <!-- Arrows -->
+          <line x1="245" y1="69" x2="278" y2="69" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+          <line x1="515" y1="69" x2="548" y2="69" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="790" y1="69" x2="823" y2="69" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <line x1="992" y1="104" x2="992" y2="156" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="825" y1="196" x2="787" y2="196" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="490" y1="196" x2="452" y2="196" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <path d="M 320 234 L 320 262 L 190 262 L 190 293" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+          <line x1="350" y1="333" x2="388" y2="333" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <path d="M 620 333 L 645 333 L 645 309 L 668 309" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 620 333 L 645 333 L 645 381 L 668 381" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+          <line x1="287" y1="526" x2="323" y2="526" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-rose)"/>
+          <line x1="545" y1="526" x2="603" y2="526" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <text x="573" y="516" text-anchor="middle" fill="#fb7185" font-size="10.5" font-weight="700">YES</text>
+          <line x1="900" y1="526" x2="938" y2="526" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-green)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. CLASSIFIER & WIDGETS -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-classifier">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 3</span>
+          <h3>Query Classifier &amp; Parallel Widget Execution</h3>
+          <p class="section-sub">
+            Before searching, <code>classify()</code> calls <code>llm.generateObject()</code> with a strict Zod schema to produce
+            7 boolean routing flags and a <code>standaloneFollowUp</code>. Widgets execute concurrently alongside research and feed both UI cards and Writer context.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-classifier', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-classifier', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-classifier')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-classifier" viewBox="0 0 1180 490" xmlns="http://www.w3.org/2000/svg">
+          <g class="node" data-tag="Input" data-title="Classifier Input" data-desc="Receives chatHistory (formatted via formatChatHistoryAsString), enabledSources, query, and llm instance." data-file="src/lib/agents/search/classifier.ts">
+            <rect x="30" y="190" width="180" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="120" y="218" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">ChatHistory + Query</text>
+            <text x="120" y="238" text-anchor="middle" fill="#98a8cc" font-size="10.5">formatChatHistoryAsString</text>
+          </g>
+
+          <g class="node" data-tag="LLM Call" data-title="classify() -&gt; llm.generateObject(schema)" data-desc="Outputs classification booleans (skipSearch, personalSearch, academicSearch, discussionSearch, showWeatherWidget, showStockWidget, showCalculationWidget) + standaloneFollowUp." data-file="src/lib/agents/search/classifier.ts">
+            <rect x="245" y="175" width="245" height="102" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="367" y="206" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">classify() [Zod Schema]</text>
+            <text x="367" y="226" text-anchor="middle" fill="#98a8cc" font-size="10.5">skipSearch | personal | academic | social</text>
+            <text x="367" y="244" text-anchor="middle" fill="#c084fc" font-size="10.5">showWeather | showStock | showCalc</text>
+            <text x="367" y="262" text-anchor="middle" fill="#98a8cc" font-size="10.5">+ standaloneFollowUp</text>
+          </g>
+
+          <!-- Parallel Branch Bar -->
+          <rect x="530" y="58" width="10" height="360" rx="5" fill="#38bdf8"/>
+
+          <!-- Branch 1: Weather Widget -->
+          <g class="node" data-tag="Widget" data-title="weatherWidget (showWeatherWidget)" data-desc="LLM extracts location or lat/lon -&gt; geocodes via OpenStreetMap Nominatim -&gt; fetches forecast from Open-Meteo -&gt; emits weatherWidget block." data-file="src/lib/agents/search/widgets/weatherWidget.ts">
+            <rect x="580" y="34" width="320" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="740" y="60" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Weather Widget</text>
+            <text x="740" y="78" text-anchor="middle" fill="#98a8cc" font-size="10.5">LLM location -&gt; Nominatim -&gt; Open-Meteo</text>
+            <text x="740" y="94" text-anchor="middle" fill="#34d399" font-size="10">if notPresent: skip</text>
+          </g>
+
+          <!-- Branch 2: Stock Widget -->
+          <g class="node" data-tag="Widget" data-title="stockWidget (showStockWidget)" data-desc="LLM extracts stock name + up to 3 comparisonNames -&gt; yahoo-finance2 search(), quote(), and multi-timeframe charts (1D..Max)." data-file="src/lib/agents/search/widgets/stockWidget.ts">
+            <rect x="580" y="130" width="320" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="740" y="156" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Stock Widget</text>
+            <text x="740" y="174" text-anchor="middle" fill="#98a8cc" font-size="10.5">LLM ticker -&gt; yahoo-finance2 quote + charts</text>
+            <text x="740" y="190" text-anchor="middle" fill="#34d399" font-size="10">Supports up to 3 comparison tickers</text>
+          </g>
+
+          <!-- Branch 3: Calc Widget -->
+          <g class="node" data-tag="Widget" data-title="calculationWidget (showCalculationWidget)" data-desc="LLM extracts valid mathjs expression -&gt; evaluates via mathjs.evaluate() -&gt; emits calculation_result block &amp; llmContext." data-file="src/lib/agents/search/widgets/calculationWidget.ts">
+            <rect x="580" y="226" width="320" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="740" y="252" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Calculation Widget</text>
+            <text x="740" y="270" text-anchor="middle" fill="#98a8cc" font-size="10.5">LLM expression -&gt; mathjs.evaluate()</text>
+            <text x="740" y="286" text-anchor="middle" fill="#34d399" font-size="10">Emits calculation_result block</text>
+          </g>
+
+          <!-- Branch 4: Researcher Gate -->
+          <g class="node" data-tag="Gate" data-title="Researcher Execution Gate (!skipSearch)" data-desc="If skipSearch === false, launches Researcher.research() in parallel with widgets. If skipSearch === true, Researcher is skipped completely." data-file="src/lib/agents/search/index.ts">
+            <polygon points="740,322 865,374 740,426 615,374" fill="#2a210e" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="740" y="370" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">skipSearch</text>
+            <text x="740" y="387" text-anchor="middle" fill="#fbbf24" font-size="10.5">== false?</text>
+          </g>
+
+          <!-- Join -->
+          <g class="node" data-tag="Join" data-title="Promise.all([widgetPromise, searchPromise])" data-desc="Combines searchFindings (&lt;search_results&gt; citable) and widgetOutputs (&lt;widgets_result&gt; non-citable context) into getWriterPrompt()." data-file="src/lib/agents/search/index.ts">
+            <rect x="945" y="176" width="205" height="106" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.8"/>
+            <text x="1047" y="206" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Promise.all Join</text>
+            <text x="1047" y="226" text-anchor="middle" fill="#98a8cc" font-size="10.5">&lt;search_results&gt; (citable)</text>
+            <text x="1047" y="244" text-anchor="middle" fill="#98a8cc" font-size="10.5">+ &lt;widgets_result&gt; (context)</text>
+            <text x="1047" y="264" text-anchor="middle" fill="#818cf8" font-size="10.5">-&gt; getWriterPrompt()</text>
+          </g>
+
+          <g class="node" data-tag="Research" data-title="Run Researcher.research()" data-desc="Triggered when skipSearch === false. Uses classification flags + enabledSources + fileIds to enable relevant actions." data-file="src/lib/agents/search/researcher/index.ts">
+            <rect x="945" y="340" width="205" height="68" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="1047" y="368" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Researcher.research()</text>
+            <text x="1047" y="386" text-anchor="middle" fill="#98a8cc" font-size="10.5">See Workflow 4</text>
+          </g>
+
+          <line x1="210" y1="226" x2="243" y2="226" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="490" y1="226" x2="528" y2="226" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+
+          <line x1="540" y1="70" x2="578" y2="70" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="540" y1="166" x2="578" y2="166" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="540" y1="262" x2="578" y2="262" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="540" y1="374" x2="613" y2="374" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+          <path d="M 900 70 L 922 70 L 922 200 L 943 200" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-indigo)"/>
+          <path d="M 900 166 L 922 166 L 922 215 L 943 215" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-indigo)"/>
+          <path d="M 900 262 L 922 262 L 922 245 L 943 245" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-indigo)"/>
+
+          <line x1="865" y1="374" x2="943" y2="374" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <text x="902" y="365" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">YES</text>
+          <line x1="1047" y1="340" x2="1047" y2="284" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. RESEARCHER REACT LOOP & OPTIMIZATION MODES -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-researcher">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 4</span>
+          <h3>Researcher ReAct Loop &amp; Optimization Modes</h3>
+          <p class="section-sub">
+            Iterative tool-calling loop in <code>Researcher.research()</code>. Modes govern iteration budget
+            (<code>speed: 2</code>, <code>balanced: 6</code>, <code>quality: 25</code>), whether <code>__reasoning_preamble</code> is enabled, and live subStep streaming.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-researcher', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-researcher', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-researcher')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-researcher" viewBox="0 0 1180 510" xmlns="http://www.w3.org/2000/svg">
+          <g class="node" data-tag="Setup" data-title="Filter Enabled Actions &amp; Emit ResearchBlock" data-desc="ActionRegistry filters actions via action.enabled({ classification, fileIds, mode, sources }). Emits an empty 'research' block and initializes agentMessageHistory." data-file="src/lib/agents/search/researcher/index.ts">
+            <rect x="28" y="38" width="245" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="150" y="65" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Init Actions &amp; ResearchBlock</text>
+            <text x="150" y="83" text-anchor="middle" fill="#98a8cc" font-size="10.5">maxIter: speed=2 | bal=6 | qual=25</text>
+          </g>
+
+          <g class="node" data-tag="Loop" data-title="Iteration Loop (i = 0 .. maxIteration - 1)" data-desc="Builds iteration-aware researcherPrompt and streams LLM response with availableTools via llm.streamText()." data-file="src/lib/agents/search/researcher/index.ts">
+            <rect x="315" y="38" width="235" height="72" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="432" y="65" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">LLM streamText(tools)</text>
+            <text x="432" y="83" text-anchor="middle" fill="#98a8cc" font-size="10.5">Loop i &lt; maxIteration</text>
+          </g>
+
+          <g class="node" data-tag="Stream Plan" data-title="Stream __reasoning_preamble" data-desc="Enabled when mode !== 'speed'. As toolCallChunk streams 'plan', pushes/updates a 'reasoning' subStep live via RFC6902 patch." data-file="src/lib/agents/search/researcher/actions/plan.ts">
+            <rect x="595" y="38" width="265" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="727" y="65" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Stream __reasoning_preamble</text>
+            <text x="727" y="83" text-anchor="middle" fill="#98a8cc" font-size="10.5">Updates 'reasoning' subStep (non-speed)</text>
+          </g>
+
+          <g class="node" data-tag="Decision" data-title="Check finalToolCalls" data-desc="Breaks loop if finalToolCalls.length === 0 or if the last tool call is 'done'." data-file="src/lib/agents/search/researcher/index.ts | actions/done.ts">
+            <polygon points="1015,24 1140,74 1015,124 890,74" fill="#2a210e" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="1015" y="70" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Empty or</text>
+            <text x="1015" y="86" text-anchor="middle" fill="#fbbf24" font-size="11">last == 'done'?</text>
+          </g>
+
+          <!-- Execute tools -->
+          <g class="node" data-tag="Execute" data-title="ActionRegistry.executeAll(finalToolCalls)" data-desc="Appends assistant tool_calls to agentMessageHistory, executes all tool calls in parallel via Promise.all, and appends JSON tool outputs as role='tool' messages." data-file="src/lib/agents/search/researcher/actions/registry.ts">
+            <rect x="430" y="210" width="350" height="76" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.8"/>
+            <text x="605" y="239" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">ActionRegistry.executeAll()</text>
+            <text x="605" y="258" text-anchor="middle" fill="#98a8cc" font-size="10.5">Parallel tool execution -&gt; append role:'tool' outputs</text>
+            <text x="605" y="274" text-anchor="middle" fill="#818cf8" font-size="10.5">web_search | academic | social | uploads | scrape_url</text>
+          </g>
+
+          <!-- Deduplicate & Emit Source -->
+          <g class="node" data-tag="Merge" data-title="URL Deduplication &amp; Content Merging" data-desc="Flattens all 'search_results' chunks, merges chunks sharing the same metadata.url (joining with \\n\\n), and emits a 'source' block." data-file="src/lib/agents/search/researcher/index.ts">
+            <rect x="860" y="210" width="290" height="76" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="1005" y="239" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">URL Dedup &amp; Merge</text>
+            <text x="1005" y="258" text-anchor="middle" fill="#98a8cc" font-size="10.5">Merge duplicate URLs -&gt; emit 'source' block</text>
+            <text x="1005" y="274" text-anchor="middle" fill="#34d399" font-size="10.5">Return { findings, searchFindings }</text>
+          </g>
+
+          <!-- Mode Comparison Matrix inside SVG -->
+          <rect x="28" y="335" width="1122" height="145" rx="12" fill="rgba(56,189,248,0.05)" stroke="#273558"/>
+          <text x="48" y="360" fill="#38bdf8" font-size="11.5" font-weight="700" letter-spacing="1">OPTIMIZATION MODE BEHAVIOR MATRIX</text>
+
+          <g class="node" data-tag="Mode" data-title="Speed Mode" data-desc="maxIteration=2, __reasoning_preamble disabled, single-shot web_search with embedding cosine similarity filtering (&gt;0.5) &amp; dedup (&gt;0.75). No Playwright scraping." data-file="src/lib/agents/search/researcher/index.ts | baseSearch.ts">
+            <rect x="48" y="378" width="340" height="84" rx="8" fill="#13223f" stroke="#38bdf8" stroke-width="1.3"/>
+            <text x="64" y="402" fill="#38bdf8" font-size="12.5" font-weight="700">speed</text>
+            <text x="64" y="421" fill="#e6ecf8" font-size="11">Max Iterations: 2 | Reasoning Plan: OFF</text>
+            <text x="64" y="439" fill="#98a8cc" font-size="10.5">Snippet embeddings (&gt;0.5 sim, &gt;0.75 dedup), top 20</text>
+          </g>
+
+          <g class="node" data-tag="Mode" data-title="Balanced Mode" data-desc="maxIteration=6, __reasoning_preamble enabled, broad-to-narrow multi-turn search with embedding cosine similarity filtering &amp; dedup. No auto Playwright scraping." data-file="src/lib/agents/search/researcher/index.ts | baseSearch.ts">
+            <rect x="415" y="378" width="340" height="84" rx="8" fill="#13223f" stroke="#818cf8" stroke-width="1.3"/>
+            <text x="431" y="402" fill="#818cf8" font-size="12.5" font-weight="700">balanced</text>
+            <text x="431" y="421" fill="#e6ecf8" font-size="11">Max Iterations: 6 | Reasoning Plan: ON</text>
+            <text x="431" y="439" fill="#98a8cc" font-size="10.5">Multi-turn queries + snippet embeddings, top 20</text>
+          </g>
+
+          <g class="node" data-tag="Mode" data-title="Quality Mode" data-desc="maxIteration=25, __reasoning_preamble enabled, LLM picks up to 3 URLs per search -> Playwright headless scrape -> 4000-char chunked LLM fact extraction." data-file="src/lib/agents/search/researcher/index.ts | baseSearch.ts">
+            <rect x="782" y="378" width="348" height="84" rx="8" fill="#13223f" stroke="#c084fc" stroke-width="1.3"/>
+            <text x="798" y="402" fill="#c084fc" font-size="12.5" font-weight="700">quality</text>
+            <text x="798" y="421" fill="#e6ecf8" font-size="11">Max Iterations: 25 | Reasoning Plan: ON</text>
+            <text x="798" y="439" fill="#98a8cc" font-size="10.5">LLM URL Picker (max 3) -&gt; Playwright + Fact Extractor</text>
+          </g>
+
+          <line x1="273" y1="74" x2="313" y2="74" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="550" y1="74" x2="593" y2="74" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="860" y1="74" x2="888" y2="74" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+          <!-- Decision NO -> Execute -->
+          <path d="M 1015 124 L 1015 162 L 605 162 L 605 208" fill="none" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <text x="820" y="153" text-anchor="middle" fill="#818cf8" font-size="11" font-weight="700">NO (continue research)</text>
+
+          <!-- Loop back -->
+          <path d="M 430 248 L 365 248 L 365 112" fill="none" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-indigo)"/>
+          <text x="352" y="185" text-anchor="end" fill="#c084fc" font-size="10.5" font-weight="700">next i</text>
+
+          <!-- Decision YES -> Merge -->
+          <path d="M 1140 74 L 1162 74 L 1162 248 L 1152 248" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <text x="1150" y="158" text-anchor="end" fill="#34d399" font-size="11" font-weight="700">YES</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. SEARCH ACTIONS & QUALITY SCRAPE PIPELINE -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-search-actions">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 5</span>
+          <h3>Search Actions (<code>executeSearch</code>) &amp; Quality-Mode Deep Scrape</h3>
+          <p class="section-sub">
+            How <code>web_search</code>, <code>academic_search</code> (arXiv, Google Scholar, PubMed), <code>social_search</code> (Reddit),
+            and explicit <code>scrape_url</code> branch between embedding-based snippet ranking (Speed/Balanced) and LLM-picked Playwright scraping + Readability extraction (Quality).
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-search', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-search', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-search')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-search" viewBox="0 0 1180 480" xmlns="http://www.w3.org/2000/svg">
+          <!-- Action Triggers -->
+          <g class="node" data-tag="Action" data-title="web_search / academic_search / social_search" data-desc="Slices up to 3 queries. academic_search targets ['arxiv','google scholar','pubmed']; social_search targets ['reddit']. Pushes 'searching' subStep and calls executeSearch()." data-file="src/lib/agents/search/researcher/actions/search/baseSearch.ts">
+            <rect x="28" y="175" width="215" height="96" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="135" y="206" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Search Action (&lt;=3 q)</text>
+            <text x="135" y="225" text-anchor="middle" fill="#98a8cc" font-size="10.5">web | academic | social</text>
+            <text x="135" y="243" text-anchor="middle" fill="#38bdf8" font-size="10.5">Emit 'searching' subStep</text>
+          </g>
+
+          <g class="node" data-tag="SearXNG" data-title="Parallel searchSearxng(q)" data-desc="Fires GET {searxngURL}/search?format=json with 10s AbortController timeout for all queries in parallel." data-file="src/lib/searxng.ts">
+            <rect x="278" y="187" width="185" height="72" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="370" y="215" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">SearXNG Search</text>
+            <text x="370" y="233" text-anchor="middle" fill="#98a8cc" font-size="10.5">Parallel JSON (10s timeout)</text>
+          </g>
+
+          <g class="node" data-tag="Branch" data-title="Mode Branch: speed/balanced vs quality" data-desc="Determines whether to rank snippets via embeddings or perform full-page Playwright scraping." data-file="src/lib/agents/search/researcher/actions/search/baseSearch.ts">
+            <polygon points="585,172 685,223 585,274 485,223" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="585" y="219" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">mode ==</text>
+            <text x="585" y="235" text-anchor="middle" fill="#c084fc" font-size="11">'quality'?</text>
+          </g>
+
+          <!-- Top Branch: Speed/Balanced -->
+          <g class="node" data-tag="Embeddings" data-title="Cosine Similarity Filtering (&gt;0.5)" data-desc="Embeds query + result snippets with embedding.embedText(), keeps chunks with similarity &gt; 0.5 (falls back to sim=1 on embedding error). Emits 'search_results' subStep." data-file="src/lib/agents/search/researcher/actions/search/baseSearch.ts">
+            <rect x="735" y="42" width="210" height="76" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="840" y="70" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Embed &amp; Filter (&gt;0.5)</text>
+            <text x="840" y="88" text-anchor="middle" fill="#98a8cc" font-size="10.5">computeSimilarity(q, snippet)</text>
+            <text x="840" y="104" text-anchor="middle" fill="#34d399" font-size="10">Emit 'search_results' subStep</text>
+          </g>
+
+          <g class="node" data-tag="Dedup" data-title="Semantic Deduplication (&gt;0.75) &amp; Top 20" data-desc="Sorts descending by similarity, drops chunks with cosine similarity &gt; 0.75 against already-kept chunks, returns top 20." data-file="src/lib/agents/search/researcher/actions/search/baseSearch.ts">
+            <rect x="975" y="42" width="175" height="76" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="1062" y="70" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Dedup (&gt;0.75)</text>
+            <text x="1062" y="88" text-anchor="middle" fill="#98a8cc" font-size="10.5">Return top 20 chunks</text>
+          </g>
+
+          <!-- Bottom Branch: Quality Mode -->
+          <g class="node" data-tag="LLM Picker" data-title="Quality Result Picker (Max 3 URLs)" data-desc="LLM calls generateObject() to select picked_indices (max 3). Skips URLs already present in prior 'reading' subSteps, then emits 'reading' subStep." data-file="src/lib/agents/search/researcher/actions/search/baseSearch.ts">
+            <rect x="735" y="185" width="210" height="76" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="840" y="213" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">LLM Picker (Max 3)</text>
+            <text x="840" y="231" text-anchor="middle" fill="#98a8cc" font-size="10.5">Filter already-scraped URLs</text>
+            <text x="840" y="247" text-anchor="middle" fill="#c084fc" font-size="10">Emit 'reading' subStep</text>
+          </g>
+
+          <g class="node" data-tag="Playwright" data-title="Scraper.scrape(url) + Readability" data-desc="Mutex-guarded Playwright chromium-headless-shell (idle kill 30s, nav timeout 20s) + JSDOM + Mozilla Readability text extraction." data-file="src/lib/scraper.ts">
+            <rect x="735" y="302" width="210" height="76" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="840" y="330" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Playwright + Readability</text>
+            <text x="840" y="348" text-anchor="middle" fill="#98a8cc" font-size="10.5">Scraper.scrape() (20s nav)</text>
+            <text x="840" y="364" text-anchor="middle" fill="#818cf8" font-size="10">Idle browser kill: 30s</text>
+          </g>
+
+          <g class="node" data-tag="Extractor" data-title="Chunked Fact Extraction" data-desc="Splits scraped content via splitText(4000, 500) and runs parallel LLM generateObject() calls to extract concise bulleted numerical/factual points." data-file="src/lib/agents/search/researcher/actions/search/baseSearch.ts | scrapeURL.ts">
+            <rect x="975" y="302" width="175" height="76" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="1062" y="330" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Fact Extractor</text>
+            <text x="1062" y="348" text-anchor="middle" fill="#98a8cc" font-size="10.5">splitText(4000, 500)</text>
+            <text x="1062" y="364" text-anchor="middle" fill="#34d399" font-size="10">extracted_facts JSON</text>
+          </g>
+
+          <!-- Explicit scrape_url shortcut -->
+          <g class="node" data-tag="Direct Scrape" data-title="Explicit scrape_url Action" data-desc="Triggered only when user supplies specific URLs (up to 3). Calls Scraper.scrape() directly, splits into 4000/500 chunks, extracts facts if &gt;1 chunk." data-file="src/lib/agents/search/researcher/actions/scrapeURL.ts">
+            <rect x="278" y="312" width="380" height="66" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="468" y="340" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Direct Action: scrape_url (user-supplied &lt;=3 URLs)</text>
+            <text x="468" y="358" text-anchor="middle" fill="#98a8cc" font-size="10.5">Bypasses SearXNG &amp; Picker -&gt; Scraper.scrape() -&gt; Extractor</text>
+          </g>
+
+          <line x1="243" y1="223" x2="276" y2="223" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <line x1="463" y1="223" x2="483" y2="223" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+
+          <path d="M 585 172 L 585 80 L 733 80" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <text x="650" y="70" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">NO (speed / balanced)</text>
+          <line x1="945" y1="80" x2="973" y2="80" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+          <line x1="685" y1="223" x2="733" y2="223" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <text x="709" y="213" text-anchor="middle" fill="#c084fc" font-size="11" font-weight="700">YES</text>
+          <line x1="840" y1="261" x2="840" y2="300" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="945" y1="340" x2="973" y2="340" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+          <line x1="658" y1="345" x2="733" y2="345" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-indigo)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. FILE UPLOADS & RAG VECTOR SEARCH -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-uploads">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 6</span>
+          <h3>File Upload Ingestion &amp; RAG Search (<code>uploads_search</code>)</h3>
+          <p class="section-sub">
+            Two-phase document pipeline: (A) Ingestion via <code>POST /api/uploads</code> &amp; <code>UploadManager</code>
+            (PDF/DOCX/TXT -&gt; 512/128 chunking -&gt; embeddings on disk), and (B) Retrieval via <code>uploads_search</code> &amp;
+            <code>UploadStore.query()</code> using cosine similarity + Reciprocal Rank Fusion (<code>k=60</code>).
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-uploads', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-uploads', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-uploads')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-uploads" viewBox="0 0 1180 430" xmlns="http://www.w3.org/2000/svg">
+          <!-- Phase A -->
+          <rect x="22" y="20" width="1136" height="178" rx="12" fill="rgba(56,189,248,0.05)" stroke="#23406e" stroke-dasharray="5 4"/>
+          <text x="38" y="42" fill="#38bdf8" font-size="11" font-weight="700" letter-spacing="1.1">PHASE A — DOCUMENT INGESTION (POST /api/uploads)</text>
+
+          <g class="node" data-tag="Upload UI" data-title="Attach Files &amp; POST /api/uploads" data-desc="Sends multipart FormData with files, embedding_model_key, and embedding_model_provider_id." data-file="src/app/api/uploads/route.ts | src/components/MessageInputActions/Attach.tsx">
+            <rect x="38" y="66" width="195" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="135" y="94" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/uploads</text>
+            <text x="135" y="112" text-anchor="middle" fill="#98a8cc" font-size="10.5">FormData + Embed Model</text>
+          </g>
+
+          <g class="node" data-tag="Extract" data-title="UploadManager Text Extraction" data-desc="Supports PDF (pdf-parse + CanvasFactory), DOCX (officeparser), and plain text (fs.readFileSync)." data-file="src/lib/uploads/manager.ts">
+            <rect x="268" y="66" width="215" height="72" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="375" y="94" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Extract Text</text>
+            <text x="375" y="112" text-anchor="middle" fill="#98a8cc" font-size="10.5">PDF | DOCX | TXT parsers</text>
+          </g>
+
+          <g class="node" data-tag="Chunk" data-title="splitText(512, 128) + embedText()" data-desc="Splits extracted text into 512-unit chunks with 128 overlap, then computes embedding vectors in batch." data-file="src/lib/uploads/manager.ts | src/lib/utils/splitText.ts">
+            <rect x="518" y="66" width="215" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="625" y="94" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Chunk &amp; Embed</text>
+            <text x="625" y="112" text-anchor="middle" fill="#98a8cc" font-size="10.5">splitText(512, 128) -&gt; vectors</text>
+          </g>
+
+          <g class="node" data-tag="Disk Store" data-title="Save Files &amp; Metadata Index" data-desc="Writes {id}.{ext}, {id}.content.json (chunks + embeddings), and appends metadata to data/uploads/uploaded_files.json. Returns fileIds to client." data-file="src/lib/uploads/manager.ts">
+            <rect x="768" y="66" width="365" height="72" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="950" y="94" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Persist to data/uploads/</text>
+            <text x="950" y="112" text-anchor="middle" fill="#98a8cc" font-size="10.5">*.content.json + uploaded_files.json -&gt; fileIds</text>
+          </g>
+
+          <!-- Phase B -->
+          <rect x="22" y="218" width="1136" height="190" rx="12" fill="rgba(52,211,153,0.05)" stroke="#1e5c4a" stroke-dasharray="5 4"/>
+          <text x="38" y="240" fill="#34d399" font-size="11" font-weight="700" letter-spacing="1.1">PHASE B — RETRIEVAL DURING RESEARCH (uploads_search &amp; UploadStore.query)</text>
+
+          <g class="node" data-tag="Action" data-title="uploads_search Action (&lt;=3 queries)" data-desc="Enabled whenever config.fileIds.length &gt; 0. Emits 'upload_searching' subStep and instantiates UploadStore." data-file="src/lib/agents/search/researcher/actions/uploadsSearch.ts">
+            <rect x="38" y="270" width="215" height="76" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="145" y="298" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">uploads_search Action</text>
+            <text x="145" y="316" text-anchor="middle" fill="#98a8cc" font-size="10.5">Enabled if fileIds.length &gt; 0</text>
+            <text x="145" y="332" text-anchor="middle" fill="#c084fc" font-size="10">Emit 'upload_searching'</text>
+          </g>
+
+          <g class="node" data-tag="Load" data-title="UploadStore.initializeStore()" data-desc="Loads chunks &amp; embeddings from *.content.json for each fileId, tagging url as file_id://{id}." data-file="src/lib/uploads/store.ts">
+            <rect x="288" y="270" width="220" height="76" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="398" y="298" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Load Chunk Records</text>
+            <text x="398" y="316" text-anchor="middle" fill="#98a8cc" font-size="10.5">file_id://{id} metadata</text>
+          </g>
+
+          <g class="node" data-tag="Rank" data-title="Cosine Similarity + RRF (k=60)" data-desc="Embeds up to 3 queries, ranks all chunks per query by computeSimilarity(), and fuses scores using score / (rank + 1 + 60). Returns topK=10." data-file="src/lib/uploads/store.ts">
+            <rect x="543" y="270" width="285" height="76" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.8"/>
+            <text x="685" y="298" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Cosine Rank + RRF (k=60)</text>
+            <text x="685" y="316" text-anchor="middle" fill="#98a8cc" font-size="10.5">Multi-query fusion -&gt; top 10 chunks</text>
+          </g>
+
+          <g class="node" data-tag="Return" data-title="Merge by file_id &amp; Emit Results" data-desc="Merges chunks belonging to the same file_id, emits 'upload_search_results' subStep, and returns search_results to Researcher." data-file="src/lib/agents/search/researcher/actions/uploadsSearch.ts">
+            <rect x="863" y="270" width="270" height="76" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="998" y="298" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Merge &amp; Emit SubStep</text>
+            <text x="998" y="316" text-anchor="middle" fill="#98a8cc" font-size="10.5">'upload_search_results' -&gt; Writer</text>
+          </g>
+
+          <line x1="233" y1="102" x2="266" y2="102" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="483" y1="102" x2="516" y2="102" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="733" y1="102" x2="766" y2="102" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+          <path d="M 950 138 L 950 175 L 398 175 L 398 268" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+
+          <line x1="253" y1="308" x2="286" y2="308" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <line x1="508" y1="308" x2="541" y2="308" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="828" y1="308" x2="861" y2="308" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. PROGRAMMATIC API, MEDIA, DISCOVER & WEATHER -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-api-media">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 7</span>
+          <h3>Programmatic Search API, Media Search, Discover &amp; Weather Flows</h3>
+          <p class="section-sub">
+            Secondary pipelines operating outside the interactive <code>useChat</code> block-patch lifecycle:
+            <code>POST /api/search</code> (<code>APISearchAgent</code>), <code>/api/images</code>, <code>/api/videos</code>,
+            <code>/api/discover</code>, and <code>/api/weather</code>.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-api', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-api', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-api')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-api" viewBox="0 0 1180 430" xmlns="http://www.w3.org/2000/svg">
+          <!-- Lane 1: /api/search -->
+          <g class="node" data-tag="API Search" data-title="POST /api/search -&gt; APISearchAgent" data-desc="Stateless programmatic search (no DB writes). Uses classify() -&gt; WidgetExecutor + Researcher -&gt; Writer streamText()." data-file="src/app/api/search/route.ts | src/lib/agents/search/api.ts">
+            <rect x="28" y="34" width="265" height="72" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.8"/>
+            <text x="160" y="62" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/search</text>
+            <text x="160" y="80" text-anchor="middle" fill="#98a8cc" font-size="10.5">APISearchAgent (no SQLite persistence)</text>
+          </g>
+
+          <g class="node" data-tag="Branch" data-title="stream: true vs false" data-desc="If stream=false, buffers response + sources and returns single JSON. If stream=true, emits SSE lines: init, sources, response, done." data-file="src/app/api/search/route.ts">
+            <polygon points="410,24 505,70 410,116 315,70" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="410" y="66" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">stream</text>
+            <text x="410" y="82" text-anchor="middle" fill="#c084fc" font-size="10.5">== true?</text>
+          </g>
+
+          <g class="node" data-tag="SSE" data-title="SSE Stream Output" data-desc="Streams NDJSON events: {type:'init'}, {type:'sources'}, {type:'response'}, {type:'done'}." data-file="src/app/api/search/route.ts">
+            <rect x="565" y="18" width="275" height="48" rx="8" fill="#102a27" stroke="#34d399" stroke-width="1.5"/>
+            <text x="702" y="47" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="600">SSE: init -&gt; sources -&gt; response -&gt; done</text>
+          </g>
+
+          <g class="node" data-tag="JSON" data-title="Buffered JSON Output" data-desc="Waits for SessionManager 'end' event and returns Response.json({ message, sources }, { status: 200 })." data-file="src/app/api/search/route.ts">
+            <rect x="565" y="78" width="275" height="48" rx="8" fill="#13223f" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="702" y="107" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="600">JSON: { message, sources }</text>
+          </g>
+
+          <!-- Lane 2: Media -->
+          <g class="node" data-tag="Images" data-title="POST /api/images -&gt; searchImages()" data-desc="LLM reformulates image query with few-shots -&gt; SearXNG engines ['bing images','google images'] -&gt; returns up to 10 images." data-file="src/app/api/images/route.ts | src/lib/agents/media/image.ts">
+            <rect x="28" y="162" width="380" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="218" y="190" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/images -&gt; searchImages()</text>
+            <text x="218" y="209" text-anchor="middle" fill="#98a8cc" font-size="10.5">LLM query rewrite -&gt; SearXNG (Bing/Google Images, top 10)</text>
+          </g>
+
+          <g class="node" data-tag="Videos" data-title="POST /api/videos -&gt; searchVideos()" data-desc="LLM reformulates video query with few-shots -&gt; SearXNG engine ['youtube'] -&gt; returns up to 10 videos with iframe_src." data-file="src/app/api/videos/route.ts | src/lib/agents/media/video.ts">
+            <rect x="440" y="162" width="380" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="630" y="190" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/videos -&gt; searchVideos()</text>
+            <text x="630" y="209" text-anchor="middle" fill="#98a8cc" font-size="10.5">LLM query rewrite -&gt; SearXNG (YouTube + iframe_src, top 10)</text>
+          </g>
+
+          <g class="node" data-tag="Suggestions" data-title="POST /api/suggestions" data-desc="LLM generates follow-up questions from chatHistory via generateObject()." data-file="src/app/api/suggestions/route.ts | src/lib/agents/suggestions/index.ts">
+            <rect x="850" y="162" width="300" height="72" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="1000" y="190" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/suggestions</text>
+            <text x="1000" y="209" text-anchor="middle" fill="#98a8cc" font-size="10.5">generateSuggestions() -&gt; string[]</text>
+          </g>
+
+          <!-- Lane 3: Discover & Weather -->
+          <g class="node" data-tag="Discover" data-title="GET /api/discover?topic=...&amp;mode=..." data-desc="Queries SearXNG 'bing news' across curated site: links for tech, finance, art, sports, or entertainment; deduplicates by URL and shuffles." data-file="src/app/api/discover/route.ts">
+            <rect x="28" y="274" width="540" height="82" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="298" y="302" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">GET /api/discover (normal vs preview)</text>
+            <text x="298" y="321" text-anchor="middle" fill="#98a8cc" font-size="10.5">Topics: tech | finance | art | sports | entertainment</text>
+            <text x="298" y="338" text-anchor="middle" fill="#34d399" font-size="10.5">SearXNG bing news -&gt; URL dedup + random shuffle</text>
+          </g>
+
+          <g class="node" data-tag="Weather" data-title="POST /api/weather" data-desc="Takes { lat, lng, measureUnit } from home screen WeatherWidget, calls Open-Meteo Forecast API, maps WMO weather_code to icon &amp; condition." data-file="src/app/api/weather/route.ts">
+            <rect x="600" y="274" width="550" height="82" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="875" y="302" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/weather (Home Widget)</text>
+            <text x="875" y="321" text-anchor="middle" fill="#98a8cc" font-size="10.5">lat/lng + Metric|Imperial -&gt; api.open-meteo.com/v1/forecast</text>
+            <text x="875" y="338" text-anchor="middle" fill="#fbbf24" font-size="10.5">Maps WMO weather_code -&gt; day/night icon &amp; condition</text>
+          </g>
+
+          <line x1="293" y1="70" x2="313" y2="70" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <path d="M 505 70 L 535 70 L 535 42 L 563 42" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 505 70 L 535 70 L 535 102 L 563 102" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- API ROUTES & STORAGE REFERENCE -->
+    <!-- ===================================================================== -->
+    <section class="section" id="api-reference">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Reference</span>
+          <h3>API Routes &amp; Persistence Map</h3>
+          <p class="section-sub">Complete index of Next.js Route Handlers under <code>src/app/api/</code> and local persistence stores.</p>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table id="routesTable">
+          <thead>
+            <tr>
+              <th>Endpoint</th>
+              <th>Method</th>
+              <th>Source File</th>
+              <th>Primary Workflow</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">/api/chat</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/chat/route.ts</td>
+              <td>Validates message/models, creates <code>SessionManager</code>, runs <code>SearchAgent.searchAsync()</code>, streams NDJSON blocks &amp; RFC6902 patches.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/reconnect/[id]</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/reconnect/[id]/route.ts</td>
+              <td>Replays buffered <code>SessionManager</code> events and streams live events for in-progress messages after page reload.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/search</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/search/route.ts</td>
+              <td>Stateless programmatic search via <code>APISearchAgent</code>; returns buffered JSON or SSE stream.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/uploads</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/uploads/route.ts</td>
+              <td>Parses PDF/DOCX/TXT, splits into 512/128 chunks, computes embeddings, writes to <code>data/uploads/</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/chats</td>
+              <td><span class="method-badge m-get">GET</span></td>
+              <td class="mono">src/app/api/chats/route.ts</td>
+              <td>Lists all saved chats from SQLite in reverse chronological order.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/chats/[id]</td>
+              <td><span class="method-badge m-get">GET</span> <span class="method-badge m-del">DELETE</span></td>
+              <td class="mono">src/app/api/chats/[id]/route.ts</td>
+              <td>Fetches a chat + all its messages, or deletes both chat and message rows from SQLite.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/config</td>
+              <td><span class="method-badge m-get">GET</span> <span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/config/route.ts</td>
+              <td>Reads/updates <code>data/config.json</code> and returns live active model lists.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/config/setup-complete</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/config/setup-complete/route.ts</td>
+              <td>Marks onboarding complete in <code>data/config.json</code> so <code>RootLayout</code> unlocks main app.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/providers</td>
+              <td><span class="method-badge m-get">GET</span> <span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/providers/route.ts</td>
+              <td>Lists active providers/models or registers a new provider into <code>ConfigManager</code> + <code>ModelRegistry</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/providers/[id] &amp; /models</td>
+              <td><span class="method-badge m-post">CRUD</span></td>
+              <td class="mono">src/app/api/providers/[id]/route.ts</td>
+              <td>Updates/deletes a configured provider or adds/removes custom models on that provider.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/images &amp; /api/videos</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/images/route.ts | videos/route.ts</td>
+              <td>LLM query reformulation + SearXNG image/YouTube search (top 10 results).</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/suggestions</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/suggestions/route.ts</td>
+              <td>Generates follow-up prompt suggestions from <code>chatHistory</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/discover</td>
+              <td><span class="method-badge m-get">GET</span></td>
+              <td class="mono">src/app/api/discover/route.ts</td>
+              <td>Aggregates Bing News via SearXNG for <code>tech</code>, <code>finance</code>, <code>art</code>, <code>sports</code>, <code>entertainment</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">/api/weather</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">src/app/api/weather/route.ts</td>
+              <td>Fetches live forecast from Open-Meteo and maps WMO weather codes to UI icons.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+    });
+
+    // Clickable SVG node inspector
+    const inspTag = document.getElementById('inspTag');
+    const inspTitle = document.getElementById('inspTitle');
+    const inspDesc = document.getElementById('inspDesc');
+    const inspFile = document.getElementById('inspFile');
+
+    document.querySelectorAll('.node').forEach((node) => {
+      node.addEventListener('click', () => {
+        document.querySelectorAll('.node.selected').forEach((n) => n.classList.remove('selected'));
+        node.classList.add('selected');
+        inspTag.textContent = node.dataset.tag || 'Node';
+        inspTitle.textContent = node.dataset.title || '';
+        inspDesc.textContent = node.dataset.desc || '';
+        inspFile.textContent = node.dataset.file || '';
+      });
+    });
+
+    // Zoom / Reset controls
+    const zoomState = {};
+    function zoomDiagram(id, factor) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const cur = zoomState[id] || 1;
+      const next = Math.min(2.2, Math.max(0.6, +(cur * factor).toFixed(2)));
+      zoomState[id] = next;
+      el.style.transform = `scale(${next})`;
+    }
+    function resetDiagram(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      zoomState[id] = 1;
+      el.style.transform = 'scale(1)';
+    }
+
+    // Sidebar filter
+    const navFilter = document.getElementById('navFilter');
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    navFilter.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      navLinks.forEach((link) => {
+        const match = !q || link.textContent.toLowerCase().includes(q);
+        link.style.display = match ? 'flex' : 'none';
+      });
+    });
+
+    // Active nav highlight on scroll
+    const sections = Array.from(document.querySelectorAll('section.section'));
+    window.addEventListener('scroll', () => {
+      let currentId = sections[0]?.id;
+      for (const sec of sections) {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 160) currentId = sec.id;
+      }
+      navLinks.forEach((l) => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + currentId);
+      });
+    }, { passive: true });
+  </script>
+</body>
+</html>

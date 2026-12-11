@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vane + Harness² — Unified Architecture Block Diagrams &amp; Workflow Flowcharts</title>
+  <style>
+    :root {
+      --bg: #090e1c;
+      --bg-elevated: #10172b;
+      --bg-card: #141d35;
+      --bg-card-hover: #1b2747;
+      --border: #273558;
+      --border-strong: #3b4f82;
+      --text: #e6ecf8;
+      --text-muted: #98a8cc;
+      --text-dim: #6f80a8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --purple: #c084fc;
+      --cyan: #22d3ee;
+      --code-bg: #0a0f1d;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      --svg-bg: #0d1426;
+      --grid-dot: rgba(148, 163, 184, 0.14);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f0f5ff;
+      --border: #d8e1f0;
+      --border-strong: #b4c4e0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --green: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --purple: #7c3aed;
+      --cyan: #0891b2;
+      --code-bg: #f1f5f9;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --svg-bg: #f8fafd;
+      --grid-dot: rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      display: flex;
+      min-height: 100vh;
+    }
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px;
+      box-shadow: 0 4px 14px rgba(192, 132, 252, 0.35);
+    }
+    .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 11px; color: var(--text-muted); }
+    .theme-btn {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; transition: 0.15s ease;
+    }
+    .theme-btn:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+
+    .nav-search {
+      width: 100%; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--code-bg); color: var(--text);
+      font-size: 13px; outline: none;
+    }
+    .nav-search:focus { border-color: var(--accent); }
+    .nav-group-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-dim); font-weight: 700; margin: 6px 0 4px 8px;
+    }
+    .nav-links { display: flex; flex-direction: column; gap: 4px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border-radius: 8px; color: var(--text-muted); text-decoration: none;
+      font-size: 13px; font-weight: 500; transition: 0.15s ease; border: 1px solid transparent;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--bg-card-hover); color: var(--text); border-color: var(--border);
+    }
+    .nav-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: rgba(192, 132, 252, 0.16); color: var(--purple); margin-left: auto;
+      white-space: nowrap;
+    }
+    .sidebar-footer {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 11px; color: var(--text-dim);
+    }
+
+    .main {
+      flex: 1; min-width: 0; padding: 28px 36px 80px;
+      max-width: 1480px; margin: 0 auto;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(192, 132, 252, 0.12));
+      border: 1px solid var(--border); border-radius: 16px; padding: 24px 28px;
+      margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .hero h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .hero p { color: var(--text-muted); max-width: 860px; font-size: 14px; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-top: 18px;
+    }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .stat-value { font-size: 20px; font-weight: 800; color: var(--purple); }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+
+    .inspector {
+      position: sticky; top: 14px; z-index: 15;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 24px;
+      box-shadow: var(--shadow); display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .inspector-left { display: flex; align-items: center; gap: 12px; min-width: 240px; flex: 1; }
+    .inspector-pill {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 4px 10px; border-radius: 999px; background: rgba(192, 132, 252, 0.16);
+      color: var(--purple); white-space: nowrap;
+    }
+    .inspector-title { font-size: 14px; font-weight: 700; }
+    .inspector-desc { font-size: 13px; color: var(--text-muted); }
+    .inspector-file {
+      font-size: 12px; background: var(--code-bg); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 8px; color: var(--green); white-space: nowrap;
+    }
+
+    .section {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px 24px; margin-bottom: 26px;
+      box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; align-items: flex-start;
+      justify-content: space-between; gap: 12px; margin-bottom: 14px;
+    }
+    .section-tag {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--purple); margin-bottom: 4px;
+    }
+    .section h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .section-sub { color: var(--text-muted); font-size: 13.5px; margin-top: 4px; max-width: 900px; }
+    .diagram-toolbar { display: flex; gap: 8px; align-items: center; }
+    .tool-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; transition: 0.15s;
+    }
+    .tool-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .diagram-wrap {
+      background-color: var(--svg-bg);
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid var(--border); border-radius: 12px;
+      overflow: auto; padding: 12px; position: relative;
+    }
+    .diagram-wrap svg {
+      display: block; width: 100%; height: auto; min-width: 880px;
+      transition: transform 0.15s ease; transform-origin: top left;
+    }
+
+    .node { cursor: pointer; transition: opacity 0.15s ease, filter 0.15s ease; }
+    .node:hover { filter: brightness(1.13); }
+    .node.selected > rect,
+    .node.selected > polygon,
+    .node.selected > path {
+      stroke: #fbbf24 !important;
+      stroke-width: 3px !important;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.45));
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.25); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th {
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-dim); background: var(--bg-elevated);
+    }
+    tr:hover td { background: var(--bg-card-hover); }
+    .method-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px; font-family: ui-monospace, monospace;
+    }
+    .m-get { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .m-post { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .m-h2 { background: rgba(192, 132, 252, 0.18); color: var(--purple); }
+    .m-del { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      .main { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">
+        <div class="brand-logo">V+H²</div>
+        <div>
+          <h1>Vane + Harness²</h1>
+          <p>Unified Merged Architecture</p>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeToggle" title="Toggle theme">Theme</button>
+    </div>
+
+    <input type="text" class="nav-search" id="navFilter" placeholder="Filter workflows or routes..." />
+
+    <div>
+      <div class="nav-group-label">Architecture</div>
+      <nav class="nav-links" id="navList">
+        <a class="nav-link active" href="#block-diagram">
+          <span>System Block Diagram</span>
+          <span class="nav-badge">5 Layers</span>
+        </a>
+
+        <div class="nav-group-label">Workflow Flowcharts</div>
+        <a class="nav-link" href="#wf-boot">
+          <span>1. Boot &amp; Setup Wizard</span>
+          <span class="nav-badge">Startup</span>
+        </a>
+        <a class="nav-link" href="#wf-chat">
+          <span>2. Chat SSE &amp; Reconnect</span>
+          <span class="nav-badge">/api/chat</span>
+        </a>
+        <a class="nav-link" href="#wf-classifier">
+          <span>3. Classifier &amp; Widgets</span>
+          <span class="nav-badge">Parallel</span>
+        </a>
+        <a class="nav-link" href="#wf-researcher">
+          <span>4. Researcher ReAct Loop</span>
+          <span class="nav-badge">2/6/25x + H²</span>
+        </a>
+        <a class="nav-link" href="#wf-search-actions">
+          <span>5. Search &amp; Quality Scrape</span>
+          <span class="nav-badge">SearXNG</span>
+        </a>
+        <a class="nav-link" href="#wf-uploads">
+          <span>6. Uploads &amp; RAG Search</span>
+          <span class="nav-badge">RRF k=60</span>
+        </a>
+        <a class="nav-link" href="#wf-api-media">
+          <span>7. API Search, Media &amp; Discover</span>
+          <span class="nav-badge">Unified API</span>
+        </a>
+
+        <div class="nav-group-label">Reference</div>
+        <a class="nav-link" href="#api-reference">
+          <span>Merged API &amp; Bridge Map</span>
+          <span class="nav-badge">21 Endpoints</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      Vane (<code>:3000</code>) &harr; Harness² (<code>:8001</code>) unified monorepo.<br/>
+      Compare with standalone Vane architecture on <code>:8080</code>.
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <h2>Vane + Harness² — Unified System Architecture &amp; Workflow Flowcharts</h2>
+      <p>
+        Live architectural map of the merged monorepo (<code>apps/vane</code> + <code>services/harness2</code> +
+        <code>packages/bridge-contracts</code>) showing how all 5 system layers and all 7 workflows operate now with
+        bidirectional <code>harness2</code> Propose&ndash;Probe&ndash;Compose recursion, native Vane retrieval tools,
+        shared config, and SQLite trajectory linking.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">5 Layers</div>
+          <div class="stat-label">Dual-Runtime Monorepo Topology</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">4 Modes</div>
+          <div class="stat-label">Speed / Balanced / Quality / Harness²</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">5 Bridge Tools</div>
+          <div class="stat-label">Vane Search &amp; Scrape inside Harness²</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">3 Tables</div>
+          <div class="stat-label">chats, messages, harness_trajectories</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">2 Services</div>
+          <div class="stat-label">Vane (:3000) + Harness² (:8001)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Node Inspector -->
+    <div class="inspector" id="inspector">
+      <div class="inspector-left">
+        <span class="inspector-pill" id="inspTag">Inspector</span>
+        <div>
+          <div class="inspector-title" id="inspTitle">Click any block or flowchart node</div>
+          <div class="inspector-desc" id="inspDesc">Inspect how Vane and Harness² interact at each step across the merged monorepo.</div>
+        </div>
+      </div>
+      <div class="inspector-file mono" id="inspFile">apps/vane | services/harness2 | packages/bridge-contracts</div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 0. SYSTEM ARCHITECTURE BLOCK DIAGRAM (5 LAYERS) -->
+    <!-- ===================================================================== -->
+    <section class="section" id="block-diagram">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Merged Architecture Overview</span>
+          <h3>Vane + Harness² System Block Diagram (5 Layers)</h3>
+          <p class="section-sub">
+            Cross-runtime architecture connecting TypeScript/Next.js (<code>apps/vane</code>) and Python 3.12/FastAPI
+            (<code>services/harness2</code>) via typed <code>packages/bridge-contracts</code> schemas, HTTP/NDJSON streaming,
+            shared configuration, and linked trajectory persistence.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-block', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-block', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-block')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-block" viewBox="0 0 1220 790" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arr-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/>
+            </marker>
+            <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+            </marker>
+            <marker id="arr-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+            </marker>
+          </defs>
+
+          <!-- 5 Layer Bands -->
+          <rect x="20" y="16" width="1180" height="118" rx="14" fill="rgba(56,189,248,0.06)" stroke="#23406e" stroke-dasharray="5 4"/>
+          <text x="36" y="38" fill="#38bdf8" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 1 — CLIENT UI &amp; STATE (apps/vane/src/app &amp; components)</text>
+
+          <rect x="20" y="152" width="1180" height="122" rx="14" fill="rgba(129,140,248,0.06)" stroke="#313972" stroke-dasharray="5 4"/>
+          <text x="36" y="174" fill="#818cf8" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 2 — API GATEWAY &amp; CROSS-RUNTIME BRIDGE ROUTES (Next.js :3000 &amp; FastAPI :8001)</text>
+
+          <rect x="20" y="292" width="1180" height="154" rx="14" fill="rgba(192,132,252,0.06)" stroke="#4c3575" stroke-dasharray="5 4"/>
+          <text x="36" y="314" fill="#c084fc" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 3 — DUAL AGENTIC ORCHESTRATION, BRIDGE CONTRACTS &amp; SESSION BUS</text>
+
+          <rect x="20" y="464" width="1180" height="142" rx="14" fill="rgba(52,211,153,0.06)" stroke="#1e5c4a" stroke-dasharray="5 4"/>
+          <text x="36" y="486" fill="#34d399" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 4 — NATIVE ACTIONS, HARNESS² TOOL ADAPTERS, WIDGETS &amp; MODEL REGISTRY</text>
+
+          <rect x="20" y="624" width="1180" height="144" rx="14" fill="rgba(251,191,36,0.06)" stroke="#6b5218" stroke-dasharray="5 4"/>
+          <text x="36" y="646" fill="#fbbf24" font-size="11" font-weight="700" letter-spacing="1.2">LAYER 5 — UNIFIED CONFIG, LINKED PERSISTENCE, DOCKER/MAKEFILE &amp; EXTERNAL SERVICES</text>
+
+          <!-- Layer 1 -->
+          <g class="node" data-tag="UI Shell" data-title="RootLayout &amp; SetupWizard" data-desc="Checks globalThis.__vaneConfigManager.isSetupComplete(). Renders SetupWizard or ChatProvider + Sidebar. WeatherWidget &amp; actions.ts now guard geolocation/fetch failures." data-file="apps/vane/src/app/layout.tsx | WeatherWidget.tsx">
+            <rect x="38" y="48" width="235" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="155" y="75" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">RootLayout, Setup &amp; Widgets</text>
+            <text x="155" y="94" text-anchor="middle" fill="#98a8cc" font-size="11">Global config + safe WeatherWidget</text>
+          </g>
+
+          <g class="node" data-tag="Client Hook" data-title="ChatProvider (useChat.tsx)" data-desc="Streams NDJSON blocks &amp; rfc6902 patches for all 4 modes (speed, balanced, quality, harness2), auto-reconnects via /api/reconnect/[id], and renders citations." data-file="apps/vane/src/lib/hooks/useChat.tsx">
+            <rect x="293" y="48" width="265" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="425" y="75" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">ChatProvider (useChat.tsx)</text>
+            <text x="425" y="94" text-anchor="middle" fill="#98a8cc" font-size="11">SSE + rfc6902 + Reconnect + Media</text>
+          </g>
+
+          <g class="node" data-tag="Mode Selector" data-title="Optimization.tsx (4 Modes) &amp; AssistantSteps" data-desc="Adds Harness² option ('harness2') alongside Speed/Balanced/Quality. AssistantSteps renders both native subSteps and streamed Harness² phases/candidates/tool calls." data-file="apps/vane/src/components/MessageInputActions/Optimization.tsx | AssistantSteps.tsx">
+            <rect x="578" y="48" width="320" height="70" rx="10" fill="#13223f" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="738" y="75" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Optimization (Harness²) &amp; Steps UI</text>
+            <text x="738" y="94" text-anchor="middle" fill="#c084fc" font-size="11">Speed | Balanced | Quality | Harness²</text>
+          </g>
+
+          <g class="node" data-tag="Pages" data-title="Discover, Library &amp; /c/[chatId]" data-desc="Persisted chats, topic news feed, settings modal, and trajectory-linked message threads." data-file="apps/vane/src/app/discover/ | library/ | c/[chatId]/">
+            <rect x="918" y="48" width="262" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="1049" y="75" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Discover, Library &amp; /c/[id]</text>
+            <text x="1049" y="94" text-anchor="middle" fill="#98a8cc" font-size="11">Saved chats + Settings + News</text>
+          </g>
+
+          <!-- Layer 2 -->
+          <g class="node" data-tag="Vane Chat API" data-title="/api/chat, /api/search &amp; /api/reconnect/[id]" data-desc="Accepts optimizationMode='speed|balanced|quality|harness2'. Routes 'harness2' to executionEngine='harness2' with active ModelConfig." data-file="apps/vane/src/app/api/chat/route.ts | search/route.ts">
+            <rect x="38" y="186" width="245" height="72" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="160" y="213" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">/api/chat, /search, /reconnect</text>
+            <text x="160" y="232" text-anchor="middle" fill="#98a8cc" font-size="10.5">Routes native vs executionEngine='harness2'</text>
+          </g>
+
+          <g class="node" data-tag="Vane Bridge API" data-title="/api/harness2/health &amp; /trajectories/[id]" data-desc="Health handshake between Vane and Harness² (:8001), plus trajectory replay lookup joining SQLite harness_trajectories with GET /v1/runs/{runId}." data-file="apps/vane/src/app/api/harness2/health/route.ts | trajectories/[id]/route.ts">
+            <rect x="303" y="186" width="250" height="72" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="428" y="213" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">/api/harness2/{health,trajectories}</text>
+            <text x="428" y="232" text-anchor="middle" fill="#c084fc" font-size="10.5">Handshake + SQLite replay API</text>
+          </g>
+
+          <g class="node" data-tag="Tool Callback API" data-title="/api/integrations/harness2/tools/{search,scrape}" data-desc="Exposes Vane's SearXNG search, UploadStore RAG, and Playwright Readability scraper as HTTP JSON tool endpoints callable by Harness²." data-file="apps/vane/src/app/api/integrations/harness2/tools/search/route.ts | scrape/route.ts">
+            <rect x="573" y="186" width="295" height="72" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="720" y="213" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">/api/integrations/harness2/tools/*</text>
+            <text x="720" y="232" text-anchor="middle" fill="#c084fc" font-size="10.5">Vane search &amp; scrape exposed as tools</text>
+          </g>
+
+          <g class="node" data-tag="FastAPI Bridge" data-title="Harness² FastAPI Server (:8001)" data-desc="Python 3.12 FastAPI service exposing GET /health, POST /v1/execute (NDJSON stream), GET /v1/runs/{run_id}, and GET /v1/library." data-file="services/harness2/harness2/integrations/vane/server.py">
+            <rect x="888" y="186" width="292" height="72" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="1034" y="213" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Harness² FastAPI (:8001)</text>
+            <text x="1034" y="232" text-anchor="middle" fill="#c084fc" font-size="10.5">/health | /v1/execute | /v1/runs | /v1/library</text>
+          </g>
+
+          <!-- Layer 3 -->
+          <g class="node" data-tag="Vane Orchestrator" data-title="SearchAgent / APISearchAgent + SessionManager" data-desc="Branches on executionEngine==='harness2' to call runHarness2Agent(), or runs native classify() + WidgetExecutor + Researcher. Streams via SessionManager (30m TTL)." data-file="apps/vane/src/lib/agents/search/index.ts | src/lib/session.ts">
+            <rect x="38" y="330" width="265" height="96" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="170" y="358" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">SearchAgent + SessionManager</text>
+            <text x="170" y="378" text-anchor="middle" fill="#98a8cc" font-size="10.5">Native: Classify -&gt; Widgets + Researcher</text>
+            <text x="170" y="396" text-anchor="middle" fill="#c084fc" font-size="10.5">Harness²: Delegates to runHarness2Agent()</text>
+          </g>
+
+          <g class="node" data-tag="Vane Adapter" data-title="runHarness2Agent() Bridge Runner" data-desc="Resolves active ModelConfig, posts HarnessExecuteRequest to :8001/v1/execute, maps HarnessStreamEvents to Vane blocks/patches, and updates harness_trajectories." data-file="apps/vane/src/lib/integrations/harness2/runner.ts">
+            <rect x="323" y="330" width="245" height="96" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="445" y="358" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">runHarness2Agent() Adapter</text>
+            <text x="445" y="378" text-anchor="middle" fill="#98a8cc" font-size="10.5">NDJSON -&gt; Research/Source/TextBlocks</text>
+            <text x="445" y="396" text-anchor="middle" fill="#c084fc" font-size="10.5">+ SQLite harness_trajectories link</text>
+          </g>
+
+          <g class="node" data-tag="Contracts" data-title="packages/bridge-contracts" data-desc="Canonical JSON Schema mirrored in Pydantic v2 (bridge_contracts.py) and TypeScript/Zod v4 (bridgeContracts.ts + contracts.ts)." data-file="packages/bridge-contracts/schema.json | python/ | ts/">
+            <rect x="588" y="330" width="235" height="96" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.8"/>
+            <text x="705" y="358" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">bridge-contracts</text>
+            <text x="705" y="378" text-anchor="middle" fill="#98a8cc" font-size="10.5">ExecuteReq | StreamEvent | Citation</text>
+            <text x="705" y="396" text-anchor="middle" fill="#34d399" font-size="10.5">JSON Schema -&gt; Pydantic v2 + Zod</text>
+          </g>
+
+          <g class="node" data-tag="Harness2 Engine" data-title="VaneHarnessOrchestrator &amp; Core Recursion" data-desc="Uses harness2.core.tree (c1..c8 OPENCODE_SURFACE), Library (EXPERIENCE.md), and selection.assign_ids to run Propose-Probe-Compose + synthesis." data-file="services/harness2/harness2/integrations/vane/executor.py | harness2/core/">
+            <rect x="843" y="330" width="337" height="96" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="1011" y="358" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">VaneHarnessOrchestrator + Core</text>
+            <text x="1011" y="378" text-anchor="middle" fill="#98a8cc" font-size="10.5">c1..c8 Tree | Propose-Probe-Compose</text>
+            <text x="1011" y="396" text-anchor="middle" fill="#c084fc" font-size="10.5">Library Experience | Anon Selection</text>
+          </g>
+
+          <!-- Layer 4 -->
+          <g class="node" data-tag="Native Actions" data-title="ActionRegistry (7) &amp; WidgetExecutor (3)" data-desc="Native Vane tools (web, academic, social, uploads, scrape_url, plan, done) and parallel widgets (Weather, Stock, Calculation)." data-file="apps/vane/src/lib/agents/search/researcher/actions/ | widgets/">
+            <rect x="38" y="502" width="265" height="84" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="170" y="530" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">ActionRegistry &amp; WidgetExecutor</text>
+            <text x="170" y="549" text-anchor="middle" fill="#98a8cc" font-size="10.5">7 ReAct Actions | 3 Parallel Widgets</text>
+            <text x="170" y="566" text-anchor="middle" fill="#34d399" font-size="10.5">Used in speed / balanced / quality</text>
+          </g>
+
+          <g class="node" data-tag="Retrieval" data-title="Scraper &amp; UploadStore (RAG RRF k=60)" data-desc="Playwright chromium-headless-shell + Readability scraper, plus UploadManager (512/128 chunking) &amp; UploadStore cosine + RRF k=60 retrieval." data-file="apps/vane/src/lib/scraper.ts | uploads/manager.ts | uploads/store.ts">
+            <rect x="323" y="502" width="255" height="84" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="450" y="530" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Scraper &amp; UploadStore (RAG)</text>
+            <text x="450" y="549" text-anchor="middle" fill="#98a8cc" font-size="10.5">Playwright + Readability | PDF/DOCX</text>
+            <text x="450" y="566" text-anchor="middle" fill="#34d399" font-size="10.5">Shared by native + Harness² tools</text>
+          </g>
+
+          <g class="node" data-tag="Harness2 Tools" data-title="VaneToolRegistry (5 Native Harness² Tools)" data-desc="Registers vane_web_search, vane_academic_search, vane_social_search, vane_uploads_search, vane_scrape_url (+ c4 tool_guidance.md &amp; c7 scripts/vane_search.py)." data-file="services/harness2/harness2/integrations/vane/vane_tools.py">
+            <rect x="598" y="502" width="285" height="84" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="740" y="530" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">VaneToolRegistry (Harness² Tools)</text>
+            <text x="740" y="549" text-anchor="middle" fill="#98a8cc" font-size="10.5">web | academic | social | uploads | scrape</text>
+            <text x="740" y="566" text-anchor="middle" fill="#c084fc" font-size="10.5">trust_env=False loopback + citation dedup</text>
+          </g>
+
+          <g class="node" data-tag="Models" data-title="ModelRegistry (TS) &amp; VaneLLMClient (Py)" data-desc="Vane loads 8 provider types; passes active ModelConfig to Harness² VaneLLMClient (Ollama, OpenAI-compat, Anthropic, Gemini, Mock)." data-file="apps/vane/src/lib/models/registry.ts | services/harness2/.../executor.py">
+            <rect x="903" y="502" width="277" height="84" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="1041" y="530" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">ModelRegistry &amp; VaneLLMClient</text>
+            <text x="1041" y="549" text-anchor="middle" fill="#98a8cc" font-size="10.5">Ollama, OpenAI, Anthropic, Gemini, Groq</text>
+            <text x="1041" y="566" text-anchor="middle" fill="#34d399" font-size="10.5">Single config inherited by both runtimes</text>
+          </g>
+
+          <!-- Layer 5 -->
+          <g class="node" data-tag="Unified Config" data-title="Unified Config &amp; Compose/Makefile" data-desc="Root .env.example, config.unified.toml, docker-compose.yml, Makefile, plus ConfigManager (globalThis singleton + atomic write) and config_bridge.py." data-file="config.unified.toml | docker-compose.yml | Makefile | config_bridge.py">
+            <rect x="38" y="662" width="275" height="86" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="175" y="690" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Unified Config &amp; Supervisor</text>
+            <text x="175" y="709" text-anchor="middle" fill="#98a8cc" font-size="10.5">.env + config.unified.toml + config.json</text>
+            <text x="175" y="726" text-anchor="middle" fill="#fbbf24" font-size="10.5">docker-compose.yml &amp; Makefile</text>
+          </g>
+
+          <g class="node" data-tag="SQLite DB" data-title="SQLite + Drizzle (3 Tables)" data-desc="apps/vane/data/db.sqlite stores chats, messages, and harness_trajectories (0003_harness_trajectories.sql) linking chatId/messageId to runId." data-file="apps/vane/src/lib/db/schema.ts | drizzle/0003_harness_trajectories.sql">
+            <rect x="333" y="662" width="265" height="86" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="465" y="690" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">SQLite (chats, messages, trajectories)</text>
+            <text x="465" y="709" text-anchor="middle" fill="#98a8cc" font-size="10.5">apps/vane/data/db.sqlite</text>
+            <text x="465" y="726" text-anchor="middle" fill="#fbbf24" font-size="10.5">runId &lt;-&gt; chatId / messageId</text>
+          </g>
+
+          <g class="node" data-tag="Runs Store" data-title="Harness² Runs &amp; Library Disk Store" data-desc="Persists trajectory.json, trajectory.md, base_harness/, adopted_harness/, and domain Library EXPERIENCE.md / INDEX.md under services/harness2/runs/." data-file="services/harness2/runs/vane_runs/ | services/harness2/runs/library/">
+            <rect x="618" y="662" width="265" height="86" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="750" y="690" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Harness² Trajectories &amp; Library</text>
+            <text x="750" y="709" text-anchor="middle" fill="#98a8cc" font-size="10.5">trajectory.json / .md + c1..c8 trees</text>
+            <text x="750" y="726" text-anchor="middle" fill="#fbbf24" font-size="10.5">EXPERIENCE.md + data/uploads/</text>
+          </g>
+
+          <g class="node" data-tag="External" data-title="SearXNG, Ollama (:11434) &amp; External APIs" data-desc="SearXNG metasearch, local Ollama (llama3.1:8b / llama3.2:3b), cloud LLM APIs, Open-Meteo, Nominatim, Yahoo Finance." data-file="SearXNG | Ollama :11434 | Open-Meteo | Yahoo Finance">
+            <rect x="903" y="662" width="277" height="86" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="1041" y="690" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">SearXNG, Ollama &amp; External APIs</text>
+            <text x="1041" y="709" text-anchor="middle" fill="#98a8cc" font-size="10.5">SearXNG + Ollama (:11434) + Cloud LLMs</text>
+            <text x="1041" y="726" text-anchor="middle" fill="#fbbf24" font-size="10.5">Open-Meteo, Nominatim, Yahoo Finance</text>
+          </g>
+
+          <!-- Connectors -->
+          <path d="M 425 118 L 425 150 L 160 150 L 160 184" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+          <path d="M 738 118 L 738 148 L 210 148 L 210 184" fill="none" stroke="#c084fc" stroke-width="1.6" marker-end="url(#arr-purple)"/>
+          <path d="M 160 258 L 160 328" fill="none" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <path d="M 303 378 L 321 378" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <!-- Vane runner -> FastAPI :8001 -->
+          <path d="M 445 330 L 445 276 L 970 276 L 970 260" fill="none" stroke="#c084fc" stroke-width="2" marker-end="url(#arr-purple)"/>
+          <!-- FastAPI :8001 -> Orchestrator -->
+          <path d="M 1034 258 L 1034 328" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <!-- Orchestrator -> VaneToolRegistry -> /api/integrations/harness2/tools/* -->
+          <path d="M 960 426 L 960 452 L 740 452 L 740 500" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <path d="M 720 502 L 720 260" fill="none" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-purple)"/>
+          <!-- Tool API -> Scraper & UploadStore -->
+          <path d="M 650 258 L 650 284 L 580 284 L 580 452 L 450 452 L 450 500" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-green)"/>
+          <!-- Native SearchAgent -> ActionRegistry -->
+          <path d="M 170 426 L 170 500" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <!-- Orchestrator -> VaneLLMClient -> External Ollama -->
+          <path d="M 1041 426 L 1041 500" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 1041 586 L 1041 660" fill="none" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <!-- Persistence -->
+          <path d="M 445 426 L 445 456 L 315 456 L 315 612 L 465 612 L 465 660" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+          <path d="M 990 426 L 990 458 L 892 458 L 892 612 L 750 612 L 750 660" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+        </svg>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Vane React UI &amp; Hooks</div>
+        <div class="legend-item"><span class="swatch" style="background:#818cf8"></span>Next.js Native Routes &amp; Orchestrator</div>
+        <div class="legend-item"><span class="swatch" style="background:#c084fc"></span>Harness² FastAPI Bridge, Propose&ndash;Probe&ndash;Compose &amp; Tools</div>
+        <div class="legend-item"><span class="swatch" style="background:#34d399"></span>Bridge Contracts, Shared Retrieval &amp; Model Registry</div>
+        <div class="legend-item"><span class="swatch" style="background:#fbbf24"></span>Unified Config, SQLite, Runs Store &amp; External APIs</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 1. BOOT & SETUP WIZARD -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-boot">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 1 — Startup</span>
+          <h3>Boot, Unified Config Sync, Migrations &amp; Setup Wizard</h3>
+          <p class="section-sub">
+            How the merged system boots via <code>docker-compose.yml</code> / <code>Makefile</code>: starting <code>harness2</code> (<code>:8001</code>),
+            <code>SearXNG</code>, and <code>Vane</code> (<code>:3000</code>), synchronizing <code>.env</code> + <code>config.unified.toml</code> + <code>data/config.json</code>,
+            applying Drizzle migration <code>0003_harness_trajectories.sql</code>, and passing the <code>globalThis</code>-backed <code>SetupWizard</code> gate.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-boot', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-boot', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-boot')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-boot" viewBox="0 0 1200 450" xmlns="http://www.w3.org/2000/svg">
+          <g class="node" data-tag="Supervisor" data-title="Unified Entrypoint (make dev / make up)" data-desc="Launches SearXNG, Harness2 FastAPI service on :8001 (with /health check), and Vane Next.js on :3000." data-file="docker-compose.yml | Makefile">
+            <rect x="26" y="42" width="190" height="62" rx="31" fill="#132a3e" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="121" y="70" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">make up / make dev</text>
+            <text x="121" y="88" text-anchor="middle" fill="#98a8cc" font-size="10.5">SearXNG + :8001 + :3000</text>
+          </g>
+
+          <g class="node" data-tag="Harness2 Boot" data-title="Harness² config_bridge &amp; FastAPI (:8001)" data-desc="Reads root .env, config.unified.toml, and apps/vane/data/config.json; starts Uvicorn (/health, /v1/execute, /v1/runs, /v1/library)." data-file="services/harness2/harness2/integrations/vane/config_bridge.py | server.py">
+            <rect x="248" y="38" width="215" height="70" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="355" y="66" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Harness² Bridge (:8001)</text>
+            <text x="355" y="84" text-anchor="middle" fill="#c084fc" font-size="10.5">config_bridge.py -&gt; /health OK</text>
+          </g>
+
+          <g class="node" data-tag="Vane Boot" data-title="instrumentation.ts &amp; Drizzle 0000..0003" data-desc="Runs Drizzle SQLite migrations including 0003_harness_trajectories.sql, then initializes globalThis.__vaneConfigManager." data-file="apps/vane/src/instrumentation.ts | drizzle/0003_harness_trajectories.sql">
+            <rect x="495" y="38" width="225" height="70" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="607" y="66" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Vane Migrations (0000..0003)</text>
+            <text x="607" y="84" text-anchor="middle" fill="#98a8cc" font-size="10.5">+ harness_trajectories table</text>
+          </g>
+
+          <g class="node" data-tag="Config Singleton" data-title="ConfigManager (globalThis + Atomic Save)" data-desc="Caches singleton on globalThis.__vaneConfigManager across all Next.js bundles; uses temp-file + renameSync so build workers never race on config.json." data-file="apps/vane/src/lib/config/index.ts">
+            <rect x="752" y="38" width="225" height="70" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="864" y="66" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">ConfigManager (globalThis)</text>
+            <text x="864" y="84" text-anchor="middle" fill="#98a8cc" font-size="10.5">Atomic write + ENV sync</text>
+          </g>
+
+          <g class="node" data-tag="SSR Gate" data-title="RootLayout SSR Setup Check" data-desc="Evaluates configManager.isSetupComplete() reliably via shared globalThis singleton." data-file="apps/vane/src/app/layout.tsx">
+            <rect x="1008" y="38" width="166" height="70" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="1091" y="66" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">RootLayout SSR</text>
+            <text x="1091" y="84" text-anchor="middle" fill="#98a8cc" font-size="10.5">isSetupComplete()?</text>
+          </g>
+
+          <g class="node" data-tag="Decision" data-title="setupComplete == true?" data-desc="If false, renders SetupWizard. Once POST /api/config/setup-complete updates globalThis + disk, reload immediately unlocks main app." data-file="apps/vane/src/app/layout.tsx">
+            <polygon points="620,170 735,226 620,282 505,226" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="620" y="222" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">setupComplete</text>
+            <text x="620" y="239" text-anchor="middle" fill="#c084fc" font-size="11">== true?</text>
+          </g>
+
+          <g class="node" data-tag="Wizard" data-title="SetupWizard -&gt; POST /setup-complete" data-desc="Configures local Ollama / cloud providers + SearXNG URL, then sets setupComplete=true on shared ConfigManager." data-file="apps/vane/src/components/Setup/SetupWizard.tsx">
+            <rect x="130" y="192" width="260" height="68" rx="10" fill="#2e1624" stroke="#fb7185" stroke-width="1.6"/>
+            <text x="260" y="220" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">SetupWizard -&gt; /setup-complete</text>
+            <text x="260" y="238" text-anchor="middle" fill="#98a8cc" font-size="10.5">Ollama / Providers + SearXNG URL</text>
+          </g>
+
+          <g class="node" data-tag="Handshake" data-title="ChatProvider + /api/harness2/health" data-desc="Client reconciles chat/embedding models in localStorage; GET /api/harness2/health verifies SQLite + :8001 bridge readiness." data-file="apps/vane/src/lib/hooks/useChat.tsx | api/harness2/health/route.ts">
+            <rect x="830" y="192" width="320" height="68" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="990" y="220" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">ChatProvider + Bridge Handshake</text>
+            <text x="990" y="238" text-anchor="middle" fill="#98a8cc" font-size="10.5">/api/providers + /api/harness2/health</text>
+          </g>
+
+          <g class="node" data-tag="Ready" data-title="Unified App Ready" data-desc="Both native Vane (Speed/Balanced/Quality) and Harness² (Propose-Probe-Compose) modes are ready in the UI." data-file="apps/vane/src/components/ChatWindow.tsx">
+            <rect x="830" y="332" width="320" height="60" rx="30" fill="#102a27" stroke="#34d399" stroke-width="1.8"/>
+            <text x="990" y="359" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Unified Vane + Harness² Ready</text>
+            <text x="990" y="376" text-anchor="middle" fill="#98a8cc" font-size="10.5">Chat (:3000) &harr; Bridge (:8001)</text>
+          </g>
+
+          <line x1="216" y1="73" x2="246" y2="73" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <line x1="463" y1="73" x2="493" y2="73" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <line x1="720" y1="73" x2="750" y2="73" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="977" y1="73" x2="1006" y2="73" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+          <path d="M 1091 108 L 1091 144 L 620 144 L 620 168" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <line x1="505" y1="226" x2="392" y2="226" stroke="#fb7185" stroke-width="1.8" marker-end="url(#arr-rose)"/>
+          <text x="448" y="216" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="700">NO</text>
+          <path d="M 260 260 L 260 330 L 620 330 L 620 284" fill="none" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-indigo)"/>
+          <line x1="735" y1="226" x2="828" y2="226" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <text x="780" y="216" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">YES</text>
+          <line x1="990" y1="260" x2="990" y2="330" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. CHAT SSE & RECONNECT (/api/chat) -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-chat">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 2 — /api/chat</span>
+          <h3>Chat SSE Streaming, Harness² Delegation &amp; Trajectory Reconnect</h3>
+          <p class="section-sub">
+            <code>POST /api/chat</code> now accepts <code>optimizationMode: 'speed' | 'balanced' | 'quality' | 'harness2'</code>.
+            When <code>'harness2'</code> is active, <code>SearchAgent</code> delegates to <code>runHarness2Agent()</code>, translating
+            <code>HarnessStreamEvent</code>s into Vane's live NDJSON blocks &amp; <code>rfc6902</code> patches while linking <code>harness_trajectories</code> in SQLite.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-chat', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-chat', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-chat')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-chat" viewBox="0 0 1200 610" xmlns="http://www.w3.org/2000/svg">
+          <g class="node" data-tag="Client" data-title="useChat.sendMessage() [Optimization: Harness²]" data-desc="User selects Speed, Balanced, Quality, or Harness² in Optimization.tsx and submits query to POST /api/chat." data-file="apps/vane/src/lib/hooks/useChat.tsx | Optimization.tsx">
+            <rect x="28" y="34" width="210" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="133" y="63" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">User Submits Query</text>
+            <text x="133" y="82" text-anchor="middle" fill="#98a8cc" font-size="10.5">mode: speed|bal|qual|harness2</text>
+          </g>
+
+          <g class="node" data-tag="API" data-title="POST /api/chat + SessionManager" data-desc="Validates Zod bodySchema, creates SessionManager (30m TTL), ensures chat row in SQLite, sets executionEngine='harness2' when mode==='harness2'." data-file="apps/vane/src/app/api/chat/route.ts">
+            <rect x="272" y="34" width="235" height="72" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="389" y="63" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/chat + Session</text>
+            <text x="389" y="82" text-anchor="middle" fill="#98a8cc" font-size="10.5">Sets executionEngine + ModelConfig</text>
+          </g>
+
+          <g class="node" data-tag="Branch" data-title="SearchAgent Engine Dispatch" data-desc="Checks input.config.executionEngine === 'harness2' at the top of SearchAgent.searchAsync()." data-file="apps/vane/src/lib/agents/search/index.ts">
+            <polygon points="625,22 740,70 625,118 510,70" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="625" y="66" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">executionEngine</text>
+            <text x="625" y="82" text-anchor="middle" fill="#c084fc" font-size="10.5">== 'harness2'?</text>
+          </g>
+
+          <!-- Native Path -->
+          <g class="node" data-tag="Native Path" data-title="Native Vane Pipeline (NO)" data-desc="Runs classify() -&gt; parallel WidgetExecutor + Researcher -&gt; Writer LLM streamText()." data-file="apps/vane/src/lib/agents/search/index.ts">
+            <rect x="815" y="34" width="350" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="990" y="63" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Native SearchAgent Pipeline</text>
+            <text x="990" y="82" text-anchor="middle" fill="#98a8cc" font-size="10.5">Classify -&gt; Widgets + Researcher -&gt; Writer</text>
+          </g>
+
+          <!-- Harness2 Path -->
+          <g class="node" data-tag="Bridge Call" data-title="runHarness2Agent() -&gt; POST :8001/v1/execute" data-desc="Posts HarnessExecuteRequest (with ModelConfig + vaneCallbackUrl) to Harness2 FastAPI, emits ResearchBlock, and inserts running link in harness_trajectories." data-file="apps/vane/src/lib/integrations/harness2/runner.ts">
+            <rect x="460" y="168" width="330" height="78" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="625" y="196" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">runHarness2Agent() -&gt; :8001/v1/execute</text>
+            <text x="625" y="215" text-anchor="middle" fill="#98a8cc" font-size="10.5">Forwards ModelConfig + vaneCallbackUrl</text>
+            <text x="625" y="232" text-anchor="middle" fill="#c084fc" font-size="10.5">Upserts harness_trajectories (running)</text>
+          </g>
+
+          <g class="node" data-tag="Event Translation" data-title="NDJSON HarnessStreamEvent -&gt; Vane Blocks" data-desc="phase/reasoning/candidate/selection -&gt; 'reasoning' subStep; tool_call -&gt; 'searching'; tool_result -&gt; 'search_results'; sources -&gt; SourceBlock; text -&gt; TextBlock + rfc6902 patch." data-file="apps/vane/src/lib/integrations/harness2/runner.ts">
+            <rect x="830" y="168" width="335" height="78" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="997" y="196" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Stream Event Translation</text>
+            <text x="997" y="215" text-anchor="middle" fill="#98a8cc" font-size="10.5">tool_call/result/candidate -&gt; subSteps</text>
+            <text x="997" y="232" text-anchor="middle" fill="#c084fc" font-size="10.5">sources + text -&gt; rfc6902 patches</text>
+          </g>
+
+          <g class="node" data-tag="Persist" data-title="Persist Messages &amp; Linked Trajectory" data-desc="Emits researchComplete + messageEnd, saves completed responseBlocks to messages table, and updates harness_trajectories with runId, trajectoryDir, status='completed'." data-file="apps/vane/src/lib/integrations/harness2/trajectories.ts">
+            <rect x="28" y="168" width="390" height="78" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="223" y="196" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Emit messageEnd + Persist SQLite</text>
+            <text x="223" y="215" text-anchor="middle" fill="#98a8cc" font-size="10.5">messages.responseBlocks + status='completed'</text>
+            <text x="223" y="232" text-anchor="middle" fill="#fbbf24" font-size="10.5">harness_trajectories (runId &lt;-&gt; messageId)</text>
+          </g>
+
+          <!-- Client Render & Post hooks -->
+          <g class="node" data-tag="Client UI" data-title="Client NDJSON Reader + Citations + Suggestions" data-desc="useChat applies rfc6902 patches, links [N] citations, updates chatHistory, and runs autoMediaSearch / getSuggestions()." data-file="apps/vane/src/lib/hooks/useChat.tsx">
+            <rect x="28" y="302" width="1137" height="74" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="596" y="332" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Client Stream Render (AssistantSteps + Citation Links + Auto Media + Follow-Up Suggestions)</text>
+            <text x="596" y="352" text-anchor="middle" fill="#98a8cc" font-size="11">Unified UI displays both native Researcher subSteps and Harness² Propose-Probe-Compose trace identically</text>
+          </g>
+
+          <!-- Reconnect & Trajectory Replay -->
+          <rect x="28" y="416" width="1137" height="162" rx="12" fill="rgba(251,113,133,0.06)" stroke="#702840" stroke-dasharray="5 4"/>
+          <text x="48" y="440" fill="#fb7185" font-size="11" font-weight="700" letter-spacing="1.1">MID-STREAM RECONNECT &amp; HARNESS² TRAJECTORY REPLAY</text>
+
+          <g class="node" data-tag="Reconnect" data-title="POST /api/reconnect/[backendId]" data-desc="If page reloads while message.status==='answering', SessionManager replays all buffered Harness² or native events and resumes live streaming." data-file="apps/vane/src/app/api/reconnect/[id]/route.ts">
+            <rect x="48" y="468" width="495" height="84" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="295" y="498" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Live Reconnect: POST /api/reconnect/[backendId]</text>
+            <text x="295" y="518" text-anchor="middle" fill="#98a8cc" font-size="10.5">SessionManager replays buffered Harness² + native events, then streams live</text>
+          </g>
+
+          <g class="node" data-tag="Trajectory Replay" data-title="GET /api/harness2/trajectories/[id]" data-desc="Queries SQLite harness_trajectories by messageId/chatId/runId and fetches full c1..c8 adoptedHarness, steps, citations, and experience from GET :8001/v1/runs/{runId}." data-file="apps/vane/src/app/api/harness2/trajectories/[id]/route.ts">
+            <rect x="575" y="468" width="568" height="84" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="859" y="498" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Trace Replay: GET /api/harness2/trajectories/[id]</text>
+            <text x="859" y="518" text-anchor="middle" fill="#98a8cc" font-size="10.5">Joins SQLite harness_trajectories link with Harness² /v1/runs/{runId}</text>
+            <text x="859" y="535" text-anchor="middle" fill="#c084fc" font-size="10.5">Returns steps, citations, adoptedHarness (c1..c8), &amp; experience</text>
+          </g>
+
+          <line x1="238" y1="70" x2="270" y2="70" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="507" y1="70" x2="508" y2="70" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <line x1="740" y1="70" x2="813" y2="70" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <text x="776" y="60" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">NO</text>
+
+          <line x1="625" y1="118" x2="625" y2="166" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <text x="646" y="146" fill="#c084fc" font-size="10.5" font-weight="700">YES</text>
+
+          <line x1="790" y1="207" x2="828" y2="207" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <path d="M 997 246 L 997 272 L 223 272 L 223 248" fill="none" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <path d="M 990 106 L 990 142 L 223 142 L 223 166" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+          <line x1="223" y1="246" x2="223" y2="300" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. CLASSIFIER & WIDGETS (PARALLEL) -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-classifier">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 3 — Parallel</span>
+          <h3>Classifier, Parallel Widgets &amp; Harness² Tool Planning</h3>
+          <p class="section-sub">
+            Native modes run <code>classify()</code> followed by parallel <code>WidgetExecutor</code> + <code>Researcher</code>.
+            When <code>Harness²</code> mode is chosen, planning shifts to <code>VaneHarnessOrchestrator</code>'s JSON tool planner
+            which selects among <code>vane_web_search</code>, <code>vane_academic_search</code>, <code>vane_social_search</code>, and <code>vane_uploads_search</code>.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-classifier', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-classifier', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-classifier')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-classifier" viewBox="0 0 1200 510" xmlns="http://www.w3.org/2000/svg">
+          <g class="node" data-tag="Router" data-title="Execution Mode Router" data-desc="Native modes (speed/balanced/quality) enter Vane classify(); Harness² mode enters VaneHarnessOrchestrator tool planner." data-file="apps/vane/src/lib/agents/search/index.ts">
+            <rect x="28" y="205" width="185" height="76" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="120" y="236" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Query + Mode</text>
+            <text x="120" y="255" text-anchor="middle" fill="#98a8cc" font-size="10.5">Native vs Harness²</text>
+          </g>
+
+          <!-- Top Lane: Native Classifier & Widgets -->
+          <rect x="242" y="20" width="930" height="245" rx="12" fill="rgba(52,211,153,0.05)" stroke="#1e5c4a" stroke-dasharray="5 4"/>
+          <text x="260" y="42" fill="#34d399" font-size="11" font-weight="700" letter-spacing="1.1">NATIVE MODES (speed / balanced / quality) — CLASSIFIER + PARALLEL WIDGETS</text>
+
+          <g class="node" data-tag="Classifier" data-title="classify() [Zod generateObject]" data-desc="Produces skipSearch, personalSearch, academicSearch, discussionSearch, showWeatherWidget, showStockWidget, showCalculationWidget, standaloneFollowUp." data-file="apps/vane/src/lib/agents/search/classifier.ts">
+            <rect x="262" y="102" width="225" height="90" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="374" y="132" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">classify() [Zod]</text>
+            <text x="374" y="151" text-anchor="middle" fill="#98a8cc" font-size="10.5">7 boolean flags +</text>
+            <text x="374" y="168" text-anchor="middle" fill="#818cf8" font-size="10.5">standaloneFollowUp</text>
+          </g>
+
+          <rect x="520" y="64" width="10" height="170" rx="5" fill="#34d399"/>
+
+          <g class="node" data-tag="Widgets" data-title="WidgetExecutor (Weather, Stock, Calc)" data-desc="weatherWidget (Nominatim + Open-Meteo), stockWidget (yahoo-finance2), calculationWidget (mathjs). Run in parallel with Researcher." data-file="apps/vane/src/lib/agents/search/widgets/executor.ts">
+            <rect x="562" y="64" width="320" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="722" y="92" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">WidgetExecutor (Weather | Stock | Calc)</text>
+            <text x="722" y="111" text-anchor="middle" fill="#98a8cc" font-size="10.5">Nominatim/Open-Meteo | yahoo-finance2 | mathjs</text>
+          </g>
+
+          <g class="node" data-tag="Researcher" data-title="Researcher.research() [!skipSearch]" data-desc="Skipped when skipSearch===true; otherwise runs parallel with widgets." data-file="apps/vane/src/lib/agents/search/researcher/index.ts">
+            <rect x="562" y="156" width="320" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="722" y="184" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Researcher.research() [!skipSearch]</text>
+            <text x="722" y="203" text-anchor="middle" fill="#98a8cc" font-size="10.5">Runs concurrently with WidgetExecutor</text>
+          </g>
+
+          <g class="node" data-tag="Writer" data-title="Promise.all -&gt; Writer Prompt" data-desc="Combines &lt;search_results&gt; + &lt;widgets_result&gt; for Writer LLM streamText()." data-file="apps/vane/src/lib/agents/search/index.ts">
+            <rect x="920" y="106" width="230" height="82" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="1035" y="138" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Promise.all Join</text>
+            <text x="1035" y="157" text-anchor="middle" fill="#98a8cc" font-size="10.5">-&gt; getWriterPrompt()</text>
+          </g>
+
+          <!-- Bottom Lane: Harness2 Planner -->
+          <rect x="242" y="285" width="930" height="205" rx="12" fill="rgba(192,132,252,0.06)" stroke="#4c3575" stroke-dasharray="5 4"/>
+          <text x="260" y="308" fill="#c084fc" font-size="11" font-weight="700" letter-spacing="1.1">HARNESS² MODE — TOOL PLANNER + SOURCE-GATED VANE TOOLS</text>
+
+          <g class="node" data-tag="Source Gate" data-title="Source &amp; FileID Tool Filtering" data-desc="Builds available_tools from fileIds (vane_uploads_search) and enabled sources (vane_web_search, vane_academic_search, vane_social_search)." data-file="services/harness2/harness2/integrations/vane/executor.py">
+            <rect x="262" y="340" width="255" height="92" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="389" y="370" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Filter Vane Tools</text>
+            <text x="389" y="389" text-anchor="middle" fill="#98a8cc" font-size="10.5">sources: web | academic | discussions</text>
+            <text x="389" y="407" text-anchor="middle" fill="#c084fc" font-size="10.5">fileIds -&gt; vane_uploads_search</text>
+          </g>
+
+          <g class="node" data-tag="Planner" data-title="VaneLLMClient JSON Tool Planner" data-desc="Prompts active model (e.g. Ollama llama3.1:8b) to output {reasoning, tool_calls[]}, streaming a 'reasoning' event back to Vane." data-file="services/harness2/harness2/integrations/vane/executor.py">
+            <rect x="552" y="340" width="285" height="92" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="694" y="370" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Harness² JSON Tool Planner</text>
+            <text x="694" y="389" text-anchor="middle" fill="#98a8cc" font-size="10.5">Emits 'reasoning' + planned tool_calls</text>
+            <text x="694" y="407" text-anchor="middle" fill="#c084fc" font-size="10.5">Fallback if model skips JSON</text>
+          </g>
+
+          <g class="node" data-tag="Invoke" data-title="VaneToolRegistry.invoke() (up to 3 calls)" data-desc="Calls Vane's /api/integrations/harness2/tools/search, deduplicates VaneCitation[], and feeds Propose-Probe-Compose." data-file="services/harness2/harness2/integrations/vane/vane_tools.py">
+            <rect x="872" y="340" width="278" height="92" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="1011" y="370" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">VaneToolRegistry.invoke()</text>
+            <text x="1011" y="389" text-anchor="middle" fill="#98a8cc" font-size="10.5">POST /api/integrations/harness2/tools/*</text>
+            <text x="1011" y="407" text-anchor="middle" fill="#34d399" font-size="10.5">-&gt; Emits 'sources' + feeds Compose</text>
+          </g>
+
+          <path d="M 213 225 L 232 225 L 232 147 L 260 147" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <path d="M 213 260 L 232 260 L 232 386 L 260 386" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+
+          <line x1="487" y1="147" x2="518" y2="147" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 530 100 L 560 100" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 530 192 L 560 192" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 882 100 L 900 100 L 900 135 L 918 135" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-indigo)"/>
+          <path d="M 882 192 L 900 192 L 900 160 L 918 160" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-indigo)"/>
+
+          <line x1="517" y1="386" x2="550" y2="386" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <line x1="837" y1="386" x2="870" y2="386" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-green)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. RESEARCHER REACT LOOP (2/6/25x + HARNESS2) -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-researcher">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 4 — 2/6/25x + Harness² Recursion</span>
+          <h3>Researcher ReAct Loop vs. Harness² Propose&ndash;Probe&ndash;Compose</h3>
+          <p class="section-sub">
+            Native modes retain Vane's bounded ReAct loop (<code>speed: 2</code>, <code>balanced: 6</code>, <code>quality: 25</code>).
+            The new <strong>Harness²</strong> mode executes two-level recursive harnessing over a <code>c1..c8</code> tree
+            (<code>OPENCODE_SURFACE</code>), generating <code>k</code> candidate refinements, anonymizing selection via <code>assign_ids()</code>,
+            and storing lessons in the persistent domain <code>Library</code>.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-researcher', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-researcher', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-researcher')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-researcher" viewBox="0 0 1200 540" xmlns="http://www.w3.org/2000/svg">
+          <!-- Top: Native Researcher ReAct -->
+          <rect x="24" y="18" width="1152" height="196" rx="12" fill="rgba(56,189,248,0.05)" stroke="#23406e" stroke-dasharray="5 4"/>
+          <text x="42" y="40" fill="#38bdf8" font-size="11" font-weight="700" letter-spacing="1.1">NATIVE REACT LOOP (speed: 2 | balanced: 6 | quality: 25)</text>
+
+          <g class="node" data-tag="Native Init" data-title="Researcher.research() Setup" data-desc="Filters ActionRegistry actions, emits 'research' block, sets maxIteration = 2 | 6 | 25." data-file="apps/vane/src/lib/agents/search/researcher/index.ts">
+            <rect x="42" y="64" width="210" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="147" y="92" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Init Actions (2/6/25)</text>
+            <text x="147" y="110" text-anchor="middle" fill="#98a8cc" font-size="10.5">Emit 'research' block</text>
+          </g>
+
+          <g class="node" data-tag="Native Stream" data-title="streamText(tools) + __reasoning_preamble" data-desc="Streams plan subStep (if non-speed) and collects tool calls." data-file="apps/vane/src/lib/agents/search/researcher/index.ts">
+            <rect x="285" y="64" width="245" height="72" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="407" y="92" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">streamText() + Plan</text>
+            <text x="407" y="110" text-anchor="middle" fill="#98a8cc" font-size="10.5">__reasoning_preamble (bal/qual)</text>
+          </g>
+
+          <g class="node" data-tag="Native Check" data-title="Empty or last == 'done'?" data-desc="Exits loop on 'done' or maxIteration; otherwise executes ActionRegistry.executeAll() and loops." data-file="apps/vane/src/lib/agents/search/researcher/index.ts">
+            <polygon points="650,52 755,100 650,148 545,100" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="650" y="96" text-anchor="middle" fill="#e6ecf8" font-size="11.5" font-weight="700">done or</text>
+            <text x="650" y="112" text-anchor="middle" fill="#fbbf24" font-size="10.5">empty?</text>
+          </g>
+
+          <g class="node" data-tag="Native Execute" data-title="ActionRegistry.executeAll() -&gt; Loop" data-desc="Runs web/academic/social/uploads/scrape_url in parallel and feeds outputs back to next iteration." data-file="apps/vane/src/lib/agents/search/researcher/actions/registry.ts">
+            <rect x="530" y="158" width="240" height="44" rx="8" fill="#102a27" stroke="#34d399" stroke-width="1.4"/>
+            <text x="650" y="185" text-anchor="middle" fill="#e6ecf8" font-size="11.5" font-weight="600">ActionRegistry.executeAll() -&gt; next i</text>
+          </g>
+
+          <g class="node" data-tag="Native Merge" data-title="URL Dedup &amp; Emit 'source' Block" data-desc="Merges duplicate URLs across iterations and emits 'source' block." data-file="apps/vane/src/lib/agents/search/researcher/index.ts">
+            <rect x="810" y="64" width="338" height="72" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="979" y="92" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">URL Dedup &amp; Emit 'source' Block</text>
+            <text x="979" y="110" text-anchor="middle" fill="#98a8cc" font-size="10.5">Return { findings, searchFindings }</text>
+          </g>
+
+          <!-- Bottom: Harness2 Two-Level Recursion -->
+          <rect x="24" y="238" width="1152" height="282" rx="12" fill="rgba(192,132,252,0.06)" stroke="#4c3575" stroke-dasharray="5 4"/>
+          <text x="42" y="262" fill="#c084fc" font-size="11" font-weight="700" letter-spacing="1.1">HARNESS² TWO-LEVEL RECURSION (c1..c8 TREE + PROPOSE-PROBE-COMPOSE + DOMAIN LIBRARY)</text>
+
+          <g class="node" data-tag="c1..c8 Tree" data-title="Build c1..c8 Base Tree + Load Library" data-desc="Populates systemprompt.md, guardrails.md, LongTermMEMORY.md, tool_descriptions/tool_guidance.md (c4), and scripts/vane_search.py (c7) from OPENCODE_SURFACE + Library." data-file="services/harness2/harness2/integrations/vane/executor.py | core/tree.py">
+            <rect x="42" y="288" width="250" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="167" y="317" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">c1..c8 Tree + Library</text>
+            <text x="167" y="336" text-anchor="middle" fill="#98a8cc" font-size="10.5">systemprompt, guardrails, c4, c7</text>
+            <text x="167" y="354" text-anchor="middle" fill="#c084fc" font-size="10.5">Loads prior domain entries</text>
+          </g>
+
+          <g class="node" data-tag="Probe" data-title="Probe via VaneToolRegistry" data-desc="Invokes Vane retrieval tools (/api/integrations/harness2/tools/search), emits tool_call/tool_result/sources events, and gathers grounded citations." data-file="services/harness2/harness2/integrations/vane/vane_tools.py">
+            <rect x="326" y="288" width="245" height="86" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="448" y="317" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Probe: Vane Tools</text>
+            <text x="448" y="336" text-anchor="middle" fill="#98a8cc" font-size="10.5">web | academic | social | uploads</text>
+            <text x="448" y="354" text-anchor="middle" fill="#34d399" font-size="10.5">Collects VaneCitation[]</text>
+          </g>
+
+          <g class="node" data-tag="Propose" data-title="Propose k Candidate Harnesses" data-desc="For step 1..k (parallel agg1..aggk or sequential c1..ck), proposes guardrail refinements and validates tree via harness_tree.validate(OPENCODE_SURFACE)." data-file="services/harness2/harness2/integrations/vane/executor.py | core/tree.py">
+            <rect x="605" y="288" width="265" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="737" y="317" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Propose k Candidates</text>
+            <text x="737" y="336" text-anchor="middle" fill="#98a8cc" font-size="10.5">agg1..aggk | c1..ck + validate()</text>
+            <text x="737" y="354" text-anchor="middle" fill="#c084fc" font-size="10.5">Emits 'candidate' subSteps</text>
+          </g>
+
+          <g class="node" data-tag="Select &amp; Reflect" data-title="assign_ids() Selection + Library.add()" data-desc="Anonymizes candidates (A..Z), selects winner, extracts cue/lesson/evidence, persists adopted_harness + EXPERIENCE.md + INDEX.md into Library." data-file="services/harness2/harness2/core/selection.py | core/library.py">
+            <rect x="904" y="288" width="246" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="1027" y="317" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Select &amp; Library.add()</text>
+            <text x="1027" y="336" text-anchor="middle" fill="#98a8cc" font-size="10.5">assign_ids() -&gt; EXPERIENCE.md</text>
+            <text x="1027" y="354" text-anchor="middle" fill="#c084fc" font-size="10.5">Emits 'selection' subStep</text>
+          </g>
+
+          <g class="node" data-tag="Synthesize &amp; Persist" data-title="Synthesize Grounded Answer &amp; Write Trajectory" data-desc="Streams answer using adopted_harness + Vane citations, writes trajectory.json &amp; trajectory.md under runs/vane_runs/{runId}/, emits 'trajectory' + 'done'." data-file="services/harness2/harness2/integrations/vane/executor.py">
+            <rect x="42" y="408" width="1108" height="84" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="596" y="438" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Synthesize with Adopted Harness + Vane Citations -&gt; Persist trajectory.json / trajectory.md &amp; Link SQLite</text>
+            <text x="596" y="458" text-anchor="middle" fill="#98a8cc" font-size="11">Next task in the same domain inherits adopted guardrails and EXPERIENCE.md lessons automatically</text>
+          </g>
+
+          <line x1="252" y1="100" x2="283" y2="100" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <line x1="530" y1="100" x2="543" y2="100" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <line x1="755" y1="100" x2="808" y2="100" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="650" y1="148" x2="650" y2="156" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arr-green)"/>
+          <path d="M 530 180 L 407 180 L 407 138" fill="none" stroke="#818cf8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-indigo)"/>
+
+          <line x1="292" y1="331" x2="324" y2="331" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="571" y1="331" x2="603" y2="331" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <line x1="870" y1="331" x2="902" y2="331" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <path d="M 1027 374 L 1027 406" fill="none" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. SEARCH & QUALITY SCRAPE (SEARXNG) -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-search-actions">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 5 — SearXNG</span>
+          <h3>Search &amp; Quality Scrape — Shared Across Native &amp; Harness² Tools</h3>
+          <p class="section-sub">
+            Vane's <code>searchSearxng()</code> and Playwright + Readability <code>Scraper.scrape()</code> now power both
+            native Researcher actions (<code>executeSearch</code> / <code>scrape_url</code>) and Harness²'s native tool suite
+            (<code>vane_web_search</code>, <code>vane_academic_search</code>, <code>vane_social_search</code>, <code>vane_scrape_url</code>) via HTTP JSON endpoints.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-search', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-search', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-search')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-search" viewBox="0 0 1200 490" xmlns="http://www.w3.org/2000/svg">
+          <!-- Two Callers -->
+          <g class="node" data-tag="Native Caller" data-title="Native Researcher Actions" data-desc="web_search, academic_search, social_search, scrape_url inside Vane Researcher loop." data-file="apps/vane/src/lib/agents/search/researcher/actions/">
+            <rect x="28" y="64" width="230" height="76" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="143" y="94" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Native Researcher Actions</text>
+            <text x="143" y="113" text-anchor="middle" fill="#98a8cc" font-size="10.5">web | academic | social | scrape_url</text>
+          </g>
+
+          <g class="node" data-tag="Harness2 Caller" data-title="Harness² VaneToolRegistry (HTTP Bridge)" data-desc="Calls POST /api/integrations/harness2/tools/search &amp; /scrape with trust_env=False loopback proxy bypass and merges VaneCitation[]." data-file="services/harness2/harness2/integrations/vane/vane_tools.py">
+            <rect x="28" y="256" width="230" height="86" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="143" y="286" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Harness² VaneToolRegistry</text>
+            <text x="143" y="305" text-anchor="middle" fill="#98a8cc" font-size="10.5">POST /tools/search &amp; /scrape</text>
+            <text x="143" y="322" text-anchor="middle" fill="#c084fc" font-size="10.5">trust_env=False + citation dedup</text>
+          </g>
+
+          <!-- Shared SearXNG / Guard -->
+          <g class="node" data-tag="SearXNG Engine" data-title="SearXNG Search + URL Guard" data-desc="Checks getSearxngURL() cleanly (returning structured ok:false if unset in Harness² tool route), else queries SearXNG JSON (arXiv/Scholar/PubMed, Reddit, Web)." data-file="apps/vane/src/lib/searxng.ts | tools/search/route.ts">
+            <rect x="308" y="148" width="235" height="92" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="425" y="178" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">searchSearxng() + URL Guard</text>
+            <text x="425" y="197" text-anchor="middle" fill="#98a8cc" font-size="10.5">Web | arXiv/Scholar/PubMed | Reddit</text>
+            <text x="425" y="214" text-anchor="middle" fill="#fbbf24" font-size="10.5">Graceful error if searxngURL == ''</text>
+          </g>
+
+          <g class="node" data-tag="Mode Branch" data-title="Ranking vs Deep Scrape Branch" data-desc="Speed/Balanced/Harness² tools rank via cosine similarity; Quality mode invokes LLM URL picker + Playwright Readability." data-file="apps/vane/src/lib/agents/search/researcher/actions/search/baseSearch.ts">
+            <polygon points="660,142 765,194 660,246 555,194" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="660" y="190" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">mode ==</text>
+            <text x="660" y="206" text-anchor="middle" fill="#c084fc" font-size="11">'quality'?</text>
+          </g>
+
+          <g class="node" data-tag="Embeddings" data-title="Embedding Cosine Rank &amp; Dedup" data-desc="Computes cosine similarity against query embedding (threshold &gt;0.5 in native; sorted topK in Harness² tool) and deduplicates URLs/chunks (&gt;0.75)." data-file="apps/vane/src/lib/utils/computeSimilarity.ts">
+            <rect x="815" y="54" width="350" height="82" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="990" y="84" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Cosine Rank &amp; Semantic Dedup</text>
+            <text x="990" y="103" text-anchor="middle" fill="#98a8cc" font-size="10.5">Native: sim &gt; 0.5, dedup &gt; 0.75, top 20</text>
+            <text x="990" y="120" text-anchor="middle" fill="#34d399" font-size="10.5">Harness²: VaneCitation[1..topK] -&gt; trajectory</text>
+          </g>
+
+          <g class="node" data-tag="Deep Scrape" data-title="Quality Picker -&gt; Playwright Scraper -&gt; Fact Extractor" data-desc="LLM picks max 3 URLs -&gt; Scraper.scrape() (Playwright + Readability, 30s idle kill) -&gt; splitText(4000, 500) LLM fact extraction." data-file="apps/vane/src/lib/scraper.ts | baseSearch.ts">
+            <rect x="815" y="164" width="350" height="88" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="990" y="194" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">LLM Picker -&gt; Playwright + Readability</text>
+            <text x="990" y="213" text-anchor="middle" fill="#98a8cc" font-size="10.5">Max 3 URLs -&gt; 4000/500 chunk fact extractor</text>
+          </g>
+
+          <g class="node" data-tag="Direct Scrape" data-title="Direct Scrape (scrape_url &amp; vane_scrape_url)" data-desc="Both native scrape_url and Harness² vane_scrape_url (POST /tools/scrape) call Scraper.scrape() directly for up to 3 explicit URLs." data-file="apps/vane/src/app/api/integrations/harness2/tools/scrape/route.ts | scrapeURL.ts">
+            <rect x="308" y="346" width="857" height="72" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="736" y="376" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Direct URL Scrape Path: native scrape_url &amp; Harness² vane_scrape_url (&lt;= 3 URLs)</text>
+            <text x="736" y="395" text-anchor="middle" fill="#98a8cc" font-size="10.5">Playwright chromium-headless-shell + JSDOM + Mozilla Readability -&gt; extracted text / VaneCitation[]</text>
+          </g>
+
+          <path d="M 258 102 L 284 102 L 284 176 L 306 176" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <path d="M 258 290 L 284 290 L 284 212 L 306 212" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <path d="M 258 320 L 284 320 L 284 382 L 306 382" fill="none" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+          <line x1="543" y1="194" x2="553" y2="194" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <path d="M 660 142 L 660 95 L 813 95" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <text x="732" y="85" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">NO (speed / bal / H²)</text>
+          <line x1="765" y1="194" x2="813" y2="194" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-indigo)"/>
+          <text x="789" y="184" text-anchor="middle" fill="#818cf8" font-size="10.5" font-weight="700">YES</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. UPLOADS & RAG SEARCH (RRF k=60) -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-uploads">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 6 — RRF k=60</span>
+          <h3>File Uploads &amp; RAG Search (Native + Harness² <code>vane_uploads_search</code>)</h3>
+          <p class="section-sub">
+            Uploaded PDF/DOCX/TXT files remain chunked and embedded in <code>apps/vane/data/uploads/</code>.
+            During chat, both native <code>uploads_search</code> and Harness²'s <code>vane_uploads_search</code> tool
+            (passing <code>fileIds</code> + active embedding model via <code>ModelConfig</code>) query <code>UploadStore.query()</code> with RRF (<code>k=60</code>).
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-uploads', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-uploads', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-uploads')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-uploads" viewBox="0 0 1200 440" xmlns="http://www.w3.org/2000/svg">
+          <rect x="22" y="20" width="1156" height="168" rx="12" fill="rgba(56,189,248,0.05)" stroke="#23406e" stroke-dasharray="5 4"/>
+          <text x="38" y="42" fill="#38bdf8" font-size="11" font-weight="700" letter-spacing="1.1">PHASE A — INGESTION (POST /api/uploads)</text>
+
+          <g class="node" data-tag="Upload" data-title="POST /api/uploads -&gt; UploadManager" data-desc="Extracts text from PDF (pdf-parse), DOCX (officeparser), or TXT, splits with splitText(512, 128), embeds via selected model, writes *.content.json." data-file="apps/vane/src/app/api/uploads/route.ts | src/lib/uploads/manager.ts">
+            <rect x="38" y="64" width="350" height="76" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="213" y="94" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/uploads -&gt; UploadManager</text>
+            <text x="213" y="113" text-anchor="middle" fill="#98a8cc" font-size="10.5">PDF / DOCX / TXT -&gt; splitText(512, 128) -&gt; embedText()</text>
+          </g>
+
+          <g class="node" data-tag="Disk" data-title="apps/vane/data/uploads/*.content.json" data-desc="Persists chunks + vectors + uploaded_files.json index and returns fileIds to ChatProvider." data-file="apps/vane/data/uploads/">
+            <rect x="424" y="64" width="340" height="76" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="594" y="94" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Disk Store (data/uploads/)</text>
+            <text x="594" y="113" text-anchor="middle" fill="#98a8cc" font-size="10.5">*.content.json + uploaded_files.json -&gt; fileIds</text>
+          </g>
+
+          <g class="node" data-tag="Forward" data-title="Pass fileIds + embeddingModel to Active Engine" data-desc="useChat sends fileIds + embeddingModel to /api/chat; HarnessExecuteRequest forwards both fileIds and modelConfig.embeddingProviderId/Key." data-file="apps/vane/src/lib/integrations/harness2/runner.ts">
+            <rect x="800" y="64" width="358" height="76" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="979" y="94" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Forwarded to Native OR Harness²</text>
+            <text x="979" y="113" text-anchor="middle" fill="#98a8cc" font-size="10.5">fileIds + embeddingProviderId / Key</text>
+          </g>
+
+          <rect x="22" y="210" width="1156" height="206" rx="12" fill="rgba(52,211,153,0.05)" stroke="#1e5c4a" stroke-dasharray="5 4"/>
+          <text x="38" y="232" fill="#34d399" font-size="11" font-weight="700" letter-spacing="1.1">PHASE B — SHARED RETRIEVAL (UploadStore.query + RRF k=60)</text>
+
+          <g class="node" data-tag="Native RAG" data-title="Native uploads_search Action" data-desc="Invoked directly inside Vane Researcher when fileIds.length &gt; 0." data-file="apps/vane/src/lib/agents/search/researcher/actions/uploadsSearch.ts">
+            <rect x="38" y="256" width="250" height="58" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="163" y="282" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Native: uploads_search</text>
+            <text x="163" y="299" text-anchor="middle" fill="#98a8cc" font-size="10">Direct UploadStore call</text>
+          </g>
+
+          <g class="node" data-tag="Harness2 RAG" data-title="Harness²: vane_uploads_search" data-desc="Registered automatically when HarnessExecuteRequest.fileIds is non-empty; posts to /api/integrations/harness2/tools/search." data-file="services/harness2/harness2/integrations/vane/vane_tools.py">
+            <rect x="38" y="332" width="250" height="62" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="163" y="358" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Harness²: vane_uploads_search</text>
+            <text x="163" y="376" text-anchor="middle" fill="#c084fc" font-size="10">POST /tools/search (with fileIds)</text>
+          </g>
+
+          <g class="node" data-tag="RRF" data-title="UploadStore.query() [Cosine + RRF k=60]" data-desc="Embeds queries via active embedding model (e.g., Ollama llama3.2:3b), scores chunks with computeSimilarity(), fuses via score/(rank+1+60), returns topK." data-file="apps/vane/src/lib/uploads/store.ts">
+            <rect x="348" y="276" width="420" height="92" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.8"/>
+            <text x="558" y="308" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">UploadStore.query() — Cosine + RRF (k=60)</text>
+            <text x="558" y="328" text-anchor="middle" fill="#98a8cc" font-size="10.5">Multi-query fusion across file_id:// chunks -&gt; topK results</text>
+            <text x="558" y="346" text-anchor="middle" fill="#34d399" font-size="10.5">Uses Ollama / OpenAI / Gemini / Transformers embeddings</text>
+          </g>
+
+          <g class="node" data-tag="Output" data-title="Grounded Citations in Answer &amp; Trajectory" data-desc="Returns VaneCitation[] (sourceType='uploads', url='file_id://...') to Researcher or Harness² trajectory." data-file="apps/vane/src/app/api/integrations/harness2/tools/search/route.ts">
+            <rect x="820" y="276" width="338" height="92" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="989" y="308" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Emit Upload Results &amp; Citations</text>
+            <text x="989" y="328" text-anchor="middle" fill="#98a8cc" font-size="10.5">file_id:// citations -&gt; UI &amp; trajectory.json</text>
+          </g>
+
+          <line x1="388" y1="102" x2="422" y2="102" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+          <line x1="764" y1="102" x2="798" y2="102" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <path d="M 288 285 L 318 285 L 318 308 L 346 308" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 288 363 L 318 363 L 318 338 L 346 338" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <line x1="768" y1="322" x2="818" y2="322" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. API SEARCH, MEDIA & DISCOVER -->
+    <!-- ===================================================================== -->
+    <section class="section" id="wf-api-media">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Workflow 7 — Unified Endpoints</span>
+          <h3>API Search (<code>/api/search</code>), Media, Discover, Weather &amp; Bridge APIs</h3>
+          <p class="section-sub">
+            <code>POST /api/search</code> now also supports <code>optimizationMode: 'harness2'</code> via <code>APISearchAgent</code>
+            (non-DB stateless mode returning JSON or SSE), alongside preserved media/discover/weather routes and new
+            <code>/api/harness2/*</code> &amp; <code>:8001/v1/*</code> endpoints.
+          </p>
+        </div>
+        <div class="diagram-toolbar">
+          <button class="tool-btn" onclick="zoomDiagram('svg-api', 1.15)">Zoom +</button>
+          <button class="tool-btn" onclick="zoomDiagram('svg-api', 0.87)">Zoom -</button>
+          <button class="tool-btn" onclick="resetDiagram('svg-api')">Reset</button>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg id="svg-api" viewBox="0 0 1200 440" xmlns="http://www.w3.org/2000/svg">
+          <g class="node" data-tag="Programmatic API" data-title="POST /api/search (Native OR Harness²)" data-desc="Accepts speed|balanced|quality|harness2. When harness2, APISearchAgent calls runHarness2Agent(emitSessionBlocks=false, persistToDb=false) and emits sources/response/done." data-file="apps/vane/src/app/api/search/route.ts | src/lib/agents/search/api.ts">
+            <rect x="28" y="34" width="320" height="78" rx="10" fill="#1a1f42" stroke="#818cf8" stroke-width="1.8"/>
+            <text x="188" y="64" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">POST /api/search</text>
+            <text x="188" y="83" text-anchor="middle" fill="#98a8cc" font-size="10.5">APISearchAgent (speed|bal|qual|harness2)</text>
+          </g>
+
+          <g class="node" data-tag="Switch" data-title="stream: true vs false" data-desc="stream=true streams NDJSON SSE (init, sources, response, done); stream=false buffers into { message, sources } JSON." data-file="apps/vane/src/app/api/search/route.ts">
+            <polygon points="465,24 565,73 465,122 365,73" fill="#231942" stroke="#c084fc" stroke-width="1.6"/>
+            <text x="465" y="69" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">stream</text>
+            <text x="465" y="85" text-anchor="middle" fill="#c084fc" font-size="10.5">== true?</text>
+          </g>
+
+          <g class="node" data-tag="SSE" data-title="SSE: init -&gt; sources -&gt; response -&gt; done" data-desc="Streams live chunks whether backed by native APISearchAgent or Harness²." data-file="apps/vane/src/app/api/search/route.ts">
+            <rect x="625" y="20" width="290" height="48" rx="8" fill="#102a27" stroke="#34d399" stroke-width="1.5"/>
+            <text x="770" y="49" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="600">SSE: init -&gt; sources -&gt; response -&gt; done</text>
+          </g>
+
+          <g class="node" data-tag="JSON" data-title="Buffered JSON { message, sources }" data-desc="Returns single JSON payload on completion." data-file="apps/vane/src/app/api/search/route.ts">
+            <rect x="625" y="80" width="290" height="48" rx="8" fill="#13223f" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="770" y="109" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="600">JSON: { message, sources }</text>
+          </g>
+
+          <g class="node" data-tag="Bridge Status" data-title="Harness² Health &amp; Library Endpoints" data-desc="GET /api/harness2/health checks SQLite + :8001/health; GET :8001/v1/library inspects learned domain EXPERIENCE.md entries." data-file="apps/vane/src/app/api/harness2/health/route.ts | services/harness2/.../server.py">
+            <rect x="945" y="28" width="225" height="92" rx="10" fill="#231942" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="1057" y="58" text-anchor="middle" fill="#e6ecf8" font-size="12" font-weight="700">Bridge Observability</text>
+            <text x="1057" y="77" text-anchor="middle" fill="#98a8cc" font-size="10">/api/harness2/health</text>
+            <text x="1057" y="95" text-anchor="middle" fill="#c084fc" font-size="10">/v1/runs/{id} &amp; /v1/library</text>
+          </g>
+
+          <!-- Media & Suggestions -->
+          <g class="node" data-tag="Media" data-title="POST /api/images, /api/videos, /api/suggestions" data-desc="Unchanged standalone Vane endpoints: LLM query rewrite + SearXNG Bing/Google Images &amp; YouTube, and follow-up question suggestions." data-file="apps/vane/src/app/api/images/ | videos/ | suggestions/">
+            <rect x="28" y="168" width="555" height="82" rx="10" fill="#13223f" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="305" y="198" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Preserved Media &amp; Suggestions (/api/images, /api/videos, /api/suggestions)</text>
+            <text x="305" y="218" text-anchor="middle" fill="#98a8cc" font-size="10.5">Runs after messageEnd in both native and Harness² chats (requires SearXNG for images/videos)</text>
+          </g>
+
+          <g class="node" data-tag="Discover &amp; Weather" data-title="GET /api/discover &amp; POST /api/weather" data-desc="Discover aggregates Bing News via SearXNG; Weather calls Open-Meteo (now guarded cleanly in WeatherWidget.tsx + actions.ts against client network errors)." data-file="apps/vane/src/app/api/discover/route.ts | weather/route.ts | WeatherWidget.tsx">
+            <rect x="615" y="168" width="555" height="82" rx="10" fill="#102a27" stroke="#34d399" stroke-width="1.6"/>
+            <text x="892" y="198" text-anchor="middle" fill="#e6ecf8" font-size="12.5" font-weight="700">Discover &amp; Weather (/api/discover, /api/weather)</text>
+            <text x="892" y="218" text-anchor="middle" fill="#98a8cc" font-size="10.5">Open-Meteo weather card (guarded try/catch) + SearXNG Bing News topics</text>
+          </g>
+
+          <g class="node" data-tag="Standalone CLI" data-title="Backward-Compatible Standalone Harness² CLI" data-desc="harness2, harness2-demo, harness2-judge, harness2-report, and harness2-bridge continue working standalone via services/harness2." data-file="services/harness2/pyproject.toml">
+            <rect x="28" y="286" width="1142" height="86" rx="10" fill="#2a210e" stroke="#fbbf24" stroke-width="1.6"/>
+            <text x="599" y="318" text-anchor="middle" fill="#e6ecf8" font-size="13" font-weight="700">Standalone Compatibility Preserved: Vane (Speed / Balanced / Quality) &amp; Harness² CLIs (harness2-demo, harness2, harness2-judge)</text>
+            <text x="599" y="339" text-anchor="middle" fill="#98a8cc" font-size="11">All integration adapters live cleanly in apps/vane/src/lib/integrations/harness2/ and services/harness2/harness2/integrations/vane/</text>
+          </g>
+
+          <line x1="348" y1="73" x2="363" y2="73" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+          <path d="M 565 73 L 595 73 L 595 44 L 623 44" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-green)"/>
+          <path d="M 565 73 L 595 73 L 595 104 L 623 104" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- API & BRIDGE REFERENCE TABLE -->
+    <!-- ===================================================================== -->
+    <section class="section" id="api-reference">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Reference</span>
+          <h3>Merged Vane (:3000) &amp; Harness² (:8001) Endpoint Map</h3>
+          <p class="section-sub">Complete index of Vane App Router routes, new cross-runtime bridge endpoints, and Harness² FastAPI routes.</p>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Service &amp; Endpoint</th>
+              <th>Method</th>
+              <th>Source File</th>
+              <th>Role in Merged Architecture</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">Harness² :8001 /health</td>
+              <td><span class="method-badge m-h2">GET</span></td>
+              <td class="mono">services/harness2/harness2/integrations/vane/server.py</td>
+              <td>FastAPI service health, runsDir, Vane callback URL, default recursion mode.</td>
+            </tr>
+            <tr>
+              <td class="mono">Harness² :8001 /v1/execute</td>
+              <td><span class="method-badge m-h2">POST</span></td>
+              <td class="mono">services/harness2/harness2/integrations/vane/server.py</td>
+              <td>Executes Propose&ndash;Probe&ndash;Compose with Vane tools and streams NDJSON <code>HarnessStreamEvent</code>s.</td>
+            </tr>
+            <tr>
+              <td class="mono">Harness² :8001 /v1/runs/{run_id}</td>
+              <td><span class="method-badge m-h2">GET</span></td>
+              <td class="mono">services/harness2/harness2/integrations/vane/server.py</td>
+              <td>Returns persisted <code>TrajectoryRecord</code> (steps, citations, adopted c1..c8 harness, experience).</td>
+            </tr>
+            <tr>
+              <td class="mono">Harness² :8001 /v1/library</td>
+              <td><span class="method-badge m-h2">GET</span></td>
+              <td class="mono">services/harness2/harness2/integrations/vane/server.py</td>
+              <td>Lists persistent domain <code>Library</code> experience lessons (<code>EXPERIENCE.md</code>).</td>
+            </tr>
+            <tr>
+              <td class="mono">Vane :3000 /api/integrations/harness2/tools/search</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">apps/vane/src/app/api/integrations/harness2/tools/search/route.ts</td>
+              <td>Exposes SearXNG (web/academic/discussions), embedding similarity, and UploadStore RAG as a native Harness² tool.</td>
+            </tr>
+            <tr>
+              <td class="mono">Vane :3000 /api/integrations/harness2/tools/scrape</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">apps/vane/src/app/api/integrations/harness2/tools/scrape/route.ts</td>
+              <td>Exposes Playwright + Mozilla Readability scraper (up to 3 URLs) to Harness².</td>
+            </tr>
+            <tr>
+              <td class="mono">Vane :3000 /api/harness2/health</td>
+              <td><span class="method-badge m-get">GET</span></td>
+              <td class="mono">apps/vane/src/app/api/harness2/health/route.ts</td>
+              <td>Verifies SQLite + SearXNG config + live handshake to <code>HARNESS2_URL/health</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">Vane :3000 /api/harness2/trajectories/[id]</td>
+              <td><span class="method-badge m-get">GET</span></td>
+              <td class="mono">apps/vane/src/app/api/harness2/trajectories/[id]/route.ts</td>
+              <td>Looks up <code>harness_trajectories</code> by messageId/chatId/runId and fetches full Harness² trace.</td>
+            </tr>
+            <tr>
+              <td class="mono">Vane :3000 /api/chat &amp; /api/search</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">apps/vane/src/app/api/chat/route.ts | search/route.ts</td>
+              <td>Accepts <code>speed|balanced|quality|harness2</code>; routes <code>harness2</code> through <code>runHarness2Agent()</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono">Vane :3000 /api/reconnect/[id]</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">apps/vane/src/app/api/reconnect/[id]/route.ts</td>
+              <td>Replays buffered native or Harness² <code>SessionManager</code> events on reload.</td>
+            </tr>
+            <tr>
+              <td class="mono">Vane :3000 /api/uploads</td>
+              <td><span class="method-badge m-post">POST</span></td>
+              <td class="mono">apps/vane/src/app/api/uploads/route.ts</td>
+              <td>Ingests PDF/DOCX/TXT into <code>apps/vane/data/uploads/*.content.json</code> for native &amp; Harness² RAG.</td>
+            </tr>
+            <tr>
+              <td class="mono">Vane :3000 /api/chats, /config, /providers, /discover, /weather, /images, /videos, /suggestions</td>
+              <td><span class="method-badge m-get">CRUD</span></td>
+              <td class="mono">apps/vane/src/app/api/*</td>
+              <td>Preserved Vane persistence, provider registry (inherited by Harness²), media, news, and weather APIs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    const inspTag = document.getElementById('inspTag');
+    const inspTitle = document.getElementById('inspTitle');
+    const inspDesc = document.getElementById('inspDesc');
+    const inspFile = document.getElementById('inspFile');
+
+    document.querySelectorAll('.node').forEach((node) => {
+      node.addEventListener('click', () => {
+        document.querySelectorAll('.node.selected').forEach((n) => n.classList.remove('selected'));
+        node.classList.add('selected');
+        inspTag.textContent = node.dataset.tag || 'Node';
+        inspTitle.textContent = node.dataset.title || '';
+        inspDesc.textContent = node.dataset.desc || '';
+        inspFile.textContent = node.dataset.file || '';
+      });
+    });
+
+    const zoomState = {};
+    function zoomDiagram(id, factor) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const cur = zoomState[id] || 1;
+      const next = Math.min(2.2, Math.max(0.6, +(cur * factor).toFixed(2)));
+      zoomState[id] = next;
+      el.style.transform = `scale(${next})`;
+    }
+    function resetDiagram(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      zoomState[id] = 1;
+      el.style.transform = 'scale(1)';
+    }
+
+    const navFilter = document.getElementById('navFilter');
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    navFilter.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      navLinks.forEach((link) => {
+        link.style.display = !q || link.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    });
+
+    const sections = Array.from(document.querySelectorAll('section.section'));
+    window.addEventListener('scroll', () => {
+      let currentId = sections[0]?.id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= 160) currentId = sec.id;
+      }
+      navLinks.forEach((l) => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + currentId);
+      });
+    }, { passive: true });
+  </script>
+</body>
+</html>
