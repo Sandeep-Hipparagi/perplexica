@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MessageInput from './MessageInput';
 import MessageBox from './MessageBox';
 import MessageBoxLoading from './MessageBoxLoading';
@@ -64,7 +64,10 @@ const Chat = () => {
         const isLast = i === sections.length - 1;
 
         return (
-          <Fragment key={section.message.messageId}>
+          <div
+            key={section.message.messageId}
+            className={!isLast ? 'vane-deferred-section space-y-6' : 'space-y-6'}
+          >
             <MessageBox
               section={section}
               sectionIndex={i}
@@ -74,7 +77,7 @@ const Chat = () => {
             {!isLast && (
               <div className="h-px w-full bg-light-secondary dark:bg-dark-secondary" />
             )}
-          </Fragment>
+          </div>
         );
       })}
       {loading && !messageAppeared && <MessageBoxLoading />}

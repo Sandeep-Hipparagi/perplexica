@@ -132,3 +132,8 @@ def load_unified_config() -> UnifiedConfig:
         enable_library_experience=bool(h2_sec.get("enable_library_experience", True)),
         vane_config_raw=vane_cfg,
     )
+
+
+def get_bridge_secret() -> str:
+    """Return optional shared Bearer secret used between Vane and Harness2."""
+    return os.environ.get("HARNESS2_BRIDGE_SECRET", "").strip()

@@ -71,7 +71,7 @@ const Optimization = () => {
           <AnimatePresence>
             {open && (
               <PopoverPanel
-                className="absolute z-10 w-64 md:w-[250px] left-0"
+                className="absolute z-50 w-64 md:w-[250px] left-0 shadow-xl"
                 static
               >
                 <motion.div

@@ -26,6 +26,7 @@ import AssistantSteps from './AssistantSteps';
 import { ResearchBlock } from '@/lib/types';
 import Renderer from './Widgets/Renderer';
 import CodeBlock from './MessageRenderer/CodeBlock';
+import TrajectoryInspector from './Harness2/TrajectoryInspector';
 
 const ThinkTagProcessor = ({
   children,
@@ -104,7 +105,7 @@ const MessageBox = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="vane-enter space-y-6">
       <div className={'w-full pt-8 break-words'}>
         <h2 className="text-black dark:text-white font-medium text-3xl lg:w-9/12">
           {section.message.query}
@@ -142,6 +143,10 @@ const MessageBox = ({
                 />
               </div>
             ))}
+
+          {(!loading || researchEnded || hasContent) && (
+            <TrajectoryInspector messageId={section.message.messageId} />
+          )}
 
           {isLast &&
             loading &&
@@ -198,6 +203,12 @@ const MessageBox = ({
                     <div className="flex flex-row items-center -mr-2">
                       <Copy initialMessage={parsedMessage} section={section} />
                       <button
+                        type="button"
+                        aria-label={
+                          speechStatus === 'started'
+                            ? 'Stop reading aloud'
+                            : 'Read answer aloud'
+                        }
                         onClick={() => {
                           if (speechStatus === 'started') {
                             stop();

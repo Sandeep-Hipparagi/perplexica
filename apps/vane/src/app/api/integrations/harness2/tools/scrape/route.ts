@@ -1,6 +1,7 @@
 import Scraper from '@/lib/scraper';
 import z from 'zod';
 import { VaneCitation } from '@/lib/integrations/harness2/contracts';
+import { verifyHarness2BridgeRequest } from '@/lib/integrations/harness2/auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,18 @@ const scrapeBodySchema = z.object({
 
 export const POST = async (req: Request) => {
   const started = Date.now();
+  if (!verifyHarness2BridgeRequest(req)) {
+    return Response.json(
+      {
+        ok: false,
+        toolName: 'vane_scrape_url',
+        results: [],
+        latencyMs: Date.now() - started,
+        error: 'Unauthorized Harness2 bridge request',
+      },
+      { status: 401 },
+    );
+  }
   try {
     const raw = await req.json();
     const parsed = scrapeBodySchema.safeParse(raw);

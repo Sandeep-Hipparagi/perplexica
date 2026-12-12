@@ -1,4 +1,7 @@
 import { searchSearxng } from '@/lib/searxng';
+import { getSearxngURL } from '@/lib/config/serverRegistry';
+
+export const dynamic = 'force-dynamic';
 
 const websitesForTopic = {
   tech: {
@@ -31,9 +34,34 @@ export const GET = async (req: Request) => {
 
     const mode: 'normal' | 'preview' =
       (params.get('mode') as 'normal' | 'preview') || 'normal';
-    const topic: Topic = (params.get('topic') as Topic) || 'tech';
+    const topicParam = params.get('topic') || 'tech';
 
+    if (!(topicParam in websitesForTopic)) {
+      return Response.json(
+        { message: 'Invalid discover topic', blogs: [] },
+        { status: 400 },
+      );
+    }
+
+    const topic: Topic = topicParam as Topic;
     const selectedTopic = websitesForTopic[topic];
+
+    if (!getSearxngURL()) {
+      if (mode === 'preview') {
+        return Response.json(
+          { blogs: [], configured: false },
+          { status: 200 },
+        );
+      }
+      return Response.json(
+        {
+          blogs: [],
+          configured: false,
+          message: 'SearXNG URL is not configured.',
+        },
+        { status: 503 },
+      );
+    }
 
     let data = [];
 
@@ -64,16 +92,24 @@ export const GET = async (req: Request) => {
         })
         .sort(() => Math.random() - 0.5);
     } else {
-      data = (
-        await searchSearxng(
-          `site:${selectedTopic.links[Math.floor(Math.random() * selectedTopic.links.length)]} ${selectedTopic.query[Math.floor(Math.random() * selectedTopic.query.length)]}`,
-          {
-            engines: ['bing news'],
-            pageno: 1,
-            language: 'en',
-          },
-        )
-      ).results;
+      try {
+        data = (
+          await searchSearxng(
+            `site:${selectedTopic.links[Math.floor(Math.random() * selectedTopic.links.length)]} ${selectedTopic.query[Math.floor(Math.random() * selectedTopic.query.length)]}`,
+            {
+              engines: ['bing news'],
+              pageno: 1,
+              language: 'en',
+            },
+          )
+        ).results;
+      } catch (previewErr) {
+        console.warn(`Discover preview fallback: ${previewErr}`);
+        return Response.json(
+          { blogs: [], configured: false },
+          { status: 200 },
+        );
+      }
     }
 
     return Response.json(

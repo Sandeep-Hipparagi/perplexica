@@ -1,4 +1,5 @@
 import { getHarness2Settings } from '@/lib/integrations/harness2/config';
+import { getHarness2AuthHeaders } from '@/lib/integrations/harness2/auth';
 import { getTrajectoryByIdentifier } from '@/lib/integrations/harness2/trajectories';
 
 export const runtime = 'nodejs';
@@ -21,7 +22,11 @@ export const GET = async (
     const settings = getHarness2Settings();
     let remoteRun: Record<string, any> | null = null;
     try {
-      const res = await fetch(`${settings.harness2Url}/v1/runs/${link.runId}`);
+      const res = await fetch(`${settings.harness2Url}/v1/runs/${link.runId}`, {
+        headers: {
+          ...getHarness2AuthHeaders(),
+        },
+      });
       if (res.ok) {
         remoteRun = await res.json();
       }

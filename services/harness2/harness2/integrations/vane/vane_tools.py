@@ -15,6 +15,7 @@ from bridge_contracts import (
 )
 
 from . import config_bridge  # noqa: F401 - ensures bridge_contracts on sys.path
+from .config_bridge import get_bridge_secret
 
 VANE_TOOL_GUIDANCE_MD = """# Vane Retrieval Tools
 
@@ -65,6 +66,11 @@ class VaneToolClient:
 
     vane_url: str
     timeout_s: float = 30.0
+    bridge_secret: str | None = None
+
+    def _auth_headers(self) -> dict[str, str]:
+        secret = self.bridge_secret if self.bridge_secret is not None else get_bridge_secret()
+        return {"Authorization": f"Bearer {secret}"} if secret else {}
 
     @staticmethod
     def _use_env_proxy(url: str) -> bool:
@@ -81,7 +87,7 @@ class VaneToolClient:
                 timeout=self.timeout_s,
                 trust_env=self._use_env_proxy(endpoint),
             ) as client:
-                resp = client.post(endpoint, json=req.model_dump())
+                resp = client.post(endpoint, json=req.model_dump(), headers=self._auth_headers())
             latency = round((time.perf_counter() - t0) * 1000, 2)
             if resp.status_code >= 400:
                 return VaneSearchToolResponse(
@@ -113,7 +119,11 @@ class VaneToolClient:
                 timeout=max(self.timeout_s, 45.0),
                 trust_env=self._use_env_proxy(endpoint),
             ) as client:
-                resp = client.post(endpoint, json={"urls": urls[:3]})
+                resp = client.post(
+                    endpoint,
+                    json={"urls": urls[:3]},
+                    headers=self._auth_headers(),
+                )
             latency = round((time.perf_counter() - t0) * 1000, 2)
             if resp.status_code >= 400:
                 return VaneSearchToolResponse(

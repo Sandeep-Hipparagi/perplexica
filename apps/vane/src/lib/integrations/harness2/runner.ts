@@ -8,6 +8,7 @@ import {
   getHarness2Settings,
   resolveModelConfigForHarness2,
 } from './config';
+import { getHarness2AuthHeaders } from './auth';
 import { upsertTrajectoryLink } from './trajectories';
 import type {
   HarnessExecuteRequest,
@@ -139,7 +140,10 @@ export async function runHarness2Agent(
 
   const res = await fetch(`${settings.harness2Url}/v1/execute`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...getHarness2AuthHeaders(),
+    },
     body: JSON.stringify(executeReq),
   });
 

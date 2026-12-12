@@ -3,12 +3,10 @@ import fs from 'fs';
 import { Config, ConfigModelProvider, UIConfigSections } from './types';
 import { hashObj } from '../utils/hash';
 import { getModelProvidersUIConfigSection } from '../models/providers';
+import { resolveDataSubdir } from './dataDir';
 
 class ConfigManager {
-  configPath: string = path.join(
-    process.env.DATA_DIR || process.cwd(),
-    '/data/config.json',
-  );
+  configPath: string = resolveDataSubdir('config.json');
   configVersion = 1;
   currentConfig: Config = {
     version: this.configVersion,
@@ -126,12 +124,20 @@ class ConfigManager {
   }
 
   private saveConfig() {
+    const dir = path.dirname(this.configPath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
     const tmpPath = `${this.configPath}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
     fs.writeFileSync(tmpPath, JSON.stringify(this.currentConfig, null, 2));
     fs.renameSync(tmpPath, this.configPath);
   }
 
   private initializeConfig() {
+    const dir = path.dirname(this.configPath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
     const exists = fs.existsSync(this.configPath);
     if (!exists) {
       fs.writeFileSync(

@@ -11,7 +11,7 @@ export interface Harness2BridgeSettings {
   enableWebSearch: boolean;
 }
 
-function readRootEnvValue(key: string): string | undefined {
+export function readRootEnvValue(key: string): string | undefined {
   const candidates = [
     path.resolve(process.cwd(), '.env'),
     path.resolve(process.cwd(), '..', '..', '.env'),

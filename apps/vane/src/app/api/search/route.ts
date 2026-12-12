@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import ModelRegistry from '@/lib/models/registry';
 import { ModelWithProvider } from '@/lib/models/types';
 import SessionManager from '@/lib/session';
@@ -5,31 +6,48 @@ import { ChatTurnMessage } from '@/lib/types';
 import { SearchSources } from '@/lib/agents/search/types';
 import APISearchAgent from '@/lib/agents/search/api';
 
-interface ChatRequestBody {
-  optimizationMode: 'speed' | 'balanced' | 'quality' | 'harness2';
-  sources: SearchSources[];
-  chatModel: ModelWithProvider;
-  embeddingModel: ModelWithProvider;
-  query: string;
-  history: Array<[string, string]>;
-  stream?: boolean;
-  systemInstructions?: string;
-}
+const searchModelRefSchema: z.ZodType<ModelWithProvider> = z.object({
+  providerId: z.string().min(1, 'Model providerId is required'),
+  key: z.string().min(1, 'Model key is required'),
+});
+
+const searchRequestSchema = z.object({
+  optimizationMode: z
+    .enum(['speed', 'balanced', 'quality', 'harness2'])
+    .optional()
+    .default('speed'),
+  sources: z.array(z.string().min(1)).min(1, 'At least one source is required'),
+  chatModel: searchModelRefSchema,
+  embeddingModel: searchModelRefSchema,
+  query: z.string().min(1, 'Query is required'),
+  history: z
+    .array(z.tuple([z.string(), z.string()]))
+    .optional()
+    .default([]),
+  stream: z.boolean().optional().default(false),
+  systemInstructions: z.string().nullable().optional().default(''),
+});
 
 export const POST = async (req: Request) => {
   try {
-    const body: ChatRequestBody = await req.json();
+    const raw = await req.json();
+    const parsed = searchRequestSchema.safeParse(raw);
 
-    if (!body.sources || !body.query) {
+    if (!parsed.success) {
       return Response.json(
-        { message: 'Missing sources or query' },
+        {
+          message: 'Invalid search request body',
+          errors: parsed.error.issues.map((issue) => ({
+            path: issue.path.join('.'),
+            message: issue.message,
+          })),
+        },
         { status: 400 },
       );
     }
 
-    body.history = body.history || [];
-    body.optimizationMode = body.optimizationMode || 'speed';
-    body.stream = body.stream || false;
+    const body = parsed.data;
+    const sources = body.sources as SearchSources[];
 
     const registry = new ModelRegistry();
 
@@ -57,7 +75,7 @@ export const POST = async (req: Request) => {
         config: {
           embedding: embeddings,
           llm: llm,
-          sources: body.sources,
+          sources,
           mode:
             body.optimizationMode === 'harness2'
               ? 'balanced'

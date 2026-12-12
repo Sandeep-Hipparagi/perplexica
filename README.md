@@ -7,6 +7,7 @@
 ## Architecture & Interactive Diagrams
 
 - **[ARCHITECTURE_MERGE_PLAN.md](ARCHITECTURE_MERGE_PLAN.md)** — Full codebase audit, stack/boundary decision, and cross-runtime architecture.
+- **[CODEBASE_REVIEW.md](CODEBASE_REVIEW.md)** — Detailed codebase audit, architectural trade-offs, and prioritized engineering roadmap.
 - **[vane-harness2-workflows.html](vane-harness2-workflows.html)** — Interactive 5-layer system block diagram and 7 workflow flowcharts for the merged **Vane + Harness²** stack.
 - **[vane-workflows.html](vane-workflows.html)** — Interactive block diagram and flowcharts for standalone Vane workflows.
 
@@ -102,6 +103,7 @@ RUN_LIVE_E2E=1 services/harness2/.venv/Scripts/python.exe -m pytest --basetemp=.
 | `HARNESS2_PORT` | `8001` | Port for Harness² FastAPI bridge |
 | `HARNESS2_URL` | `http://127.0.0.1:8001` | URL used by Vane to call Harness² |
 | `VANE_INTERNAL_URL` | `http://127.0.0.1:3000` | Callback URL used by Harness² for Vane search/scrape tools |
+| `HARNESS2_BRIDGE_SECRET` | — | Optional shared Bearer secret protecting cross-host Vane <-> Harness² calls |
 | `SEARXNG_API_URL` | `http://localhost:8080` | SearXNG metasearch instance URL |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama endpoint |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GROQ_API_KEY` | — | Optional cloud LLM/embedding provider keys |
@@ -125,6 +127,25 @@ RUN_LIVE_E2E=1 services/harness2/.venv/Scripts/python.exe -m pytest --basetemp=.
 | Harness² (`:8001`) | `POST /v1/execute` | Runs Propose–Probe–Compose with Vane tools and streams NDJSON events |
 | Harness² (`:8001`) | `GET /v1/runs/{run_id}` | Retrieves persisted `TrajectoryRecord` JSON |
 | Harness² (`:8001`) | `GET /v1/library` | Lists learned domain `EXPERIENCE.md` entries |
+
+---
+
+## Vercel CI/CD Deployment (GitHub Actions)
+
+`apps/vane` includes Vercel serverless storage fallback (`/tmp/vane-data` when `VERCEL=1`), `apps/vane/vercel.json`, and a GitHub Actions CI/CD pipeline in [`.github/workflows/vercel-cd.yml`](.github/workflows/vercel-cd.yml):
+
+1. Create a Vercel project linked to this repository with **Root Directory** set to `apps/vane` and **Include source files outside of the Root Directory** enabled (so `@bridge-contracts/*` resolves `../../packages/bridge-contracts/ts/*`).
+2. Add three GitHub Repository Secrets (**Settings -> Secrets and variables -> Actions**):
+   - `VERCEL_TOKEN`
+   - `VERCEL_ORG_ID`
+   - `VERCEL_PROJECT_ID`
+3. Configure Vercel Environment Variables for external sidecar services (since Vercel hosts the Next.js frontend/API while Python/SearXNG run externally, e.g. on Cloud Run / Fly.io / Railway / Docker):
+   - `HARNESS2_URL` — Public HTTPS URL of your `services/harness2` FastAPI service
+   - `HARNESS2_BRIDGE_SECRET` — Matching shared Bearer secret configured on both Vercel and `services/harness2`
+   - `SEARXNG_API_URL` — Public/VPC URL of your SearXNG metasearch instance
+   - Model provider keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, etc.)
+
+Pull requests trigger automated Preview deployments; pushes to `master`/`main` deploy to Production after Python + Next.js CI checks pass.
 
 ---
 

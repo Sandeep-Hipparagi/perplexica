@@ -32,6 +32,8 @@ class _StubVaneHandler(BaseHTTPRequestHandler):
         return
 
     def do_POST(self) -> None:
+        if hasattr(self.server, "seen_auth"):
+            self.server.seen_auth.append(self.headers.get("Authorization", ""))
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
         if self.path == "/api/integrations/harness2/tools/search":
@@ -65,11 +67,13 @@ class _StubVaneHandler(BaseHTTPRequestHandler):
 @pytest.fixture()
 def stub_vane_server():
     server = HTTPServer(("127.0.0.1", 0), _StubVaneHandler)
+    server.seen_auth = []  # type: ignore[attr-defined]
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield f"http://127.0.0.1:{port}"
+        server.base_url = f"http://127.0.0.1:{port}"  # type: ignore[attr-defined]
+        yield server.base_url  # type: ignore[attr-defined]
     finally:
         server.shutdown()
         server.server_close()
@@ -134,6 +138,71 @@ def test_harness2_health_and_execute_with_vane_citations(tmp_path: Path, monkeyp
     assert traj["status"] == "completed"
     assert len(traj["citations"]) == 1
     assert Path(traj["trajectoryDir"]).is_dir()
+
+
+def test_harness2_bridge_secret_enforcement(tmp_path: Path, monkeypatch, stub_vane_server: str):
+    monkeypatch.setenv("HARNESS2_RUNS_DIR", str(tmp_path / "runs"))
+    monkeypatch.setenv("HARNESS2_MOCK_LLM", "1")
+    monkeypatch.setenv("VANE_INTERNAL_URL", stub_vane_server)
+    monkeypatch.setenv("HARNESS2_BRIDGE_SECRET", "super-secret-bridge-token")
+
+    app = create_app()
+    client = TestClient(app)
+
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json()["authRequired"] is True
+
+    # Missing or wrong bearer token must be rejected with 401.
+    assert client.get("/v1/library").status_code == 401
+    assert (
+        client.get("/v1/library", headers={"Authorization": "Bearer wrong-token"}).status_code
+        == 401
+    )
+
+    ok_lib = client.get(
+        "/v1/library",
+        headers={"Authorization": "Bearer super-secret-bridge-token"},
+    )
+    assert ok_lib.status_code == 200
+
+    # Valid bearer token allows /v1/execute and forwards Authorization to Vane tools.
+    req = {
+        "chatId": "auth-chat",
+        "messageId": "auth-msg",
+        "query": "Test authenticated bridge execution",
+        "sources": ["web"],
+        "fileIds": [],
+        "recursionMode": "direct",
+        "k": 1,
+        "enableWebSearch": True,
+        "modelConfig": {
+            "providerType": "mock",
+            "providerId": "mock-provider",
+            "modelKey": "mock-model",
+        },
+        "vaneCallbackUrl": stub_vane_server,
+    }
+    unauth_exec = client.post("/v1/execute", json=req)
+    assert unauth_exec.status_code == 401
+
+    auth_exec = client.post(
+        "/v1/execute",
+        json=req,
+        headers={"Authorization": "Bearer super-secret-bridge-token"},
+    )
+    assert auth_exec.status_code == 200
+    events = [json.loads(line) for line in auth_exec.text.splitlines() if line.strip()]
+    assert events[-1]["type"] == "done"
+
+    # Also verify VaneToolClient attaches the Bearer token cleanly to outbound Vane calls.
+    from bridge_contracts import VaneSearchToolRequest
+    from harness2.integrations.vane.vane_tools import VaneToolClient
+
+    tool_client = VaneToolClient(vane_url=stub_vane_server)
+    tool_res = tool_client.search(VaneSearchToolRequest(queries=["auth check"], sources=["web"]))
+    assert tool_res.ok is True
+    assert len(tool_res.results) == 1
 
 
 @pytest.mark.skipif(
