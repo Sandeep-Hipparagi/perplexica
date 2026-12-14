@@ -2,6 +2,14 @@
 
 **Perplexica** merges [**Vane**](https://github.com/ItzCrazyKns/Vane) (AI-powered answering engine with SearXNG metasearch, Playwright scraping, RAG document search, and multi-provider LLM streaming) with [**Harness²**](https://github.com/google-research/harness2) (recursive Propose–Probe–Compose agent harnessing over `c1..c8` component trees and persistent domain experience libraries) into one cohesive monorepo.
 
+**[Technical Monograph](https://sandeep-hipparagi.github.io/perplexica/)** · **[Architecture Merge Plan](ARCHITECTURE_MERGE_PLAN.md)** · **[Interactive Workflows](vane-harness2-workflows.html)**
+
+## Product Walkthrough & Architecture Demo
+
+https://github.com/Sandeep-Hipparagi/perplexica/releases/download/media-v2/brag.mp4
+
+[![perplexica demo](docs/assets/media/preview.webp)](https://github.com/Sandeep-Hipparagi/perplexica/releases/tag/media-v2)
+
 ---
 
 ## Architecture & Interactive Diagrams

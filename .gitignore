@@ -34,6 +34,9 @@ services/harness2/dependencies/*
 *.db
 *.log
 logs/
+brag-output/
+*.mov
+*.mkv
 
 # OS / Editor
 .DS_Store
